@@ -1,0 +1,7 @@
+.freebuff/
+.firebase/
+node_modules/
+nul
+*.log
+.DS_Store
+Thumbs.db

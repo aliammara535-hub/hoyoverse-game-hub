@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="HoYoverse Game Hub">
+  <defs>
+    <linearGradient id="lg-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#121a2e"/>
+      <stop offset="0.5" stop-color="#0a0e1c"/>
+      <stop offset="1" stop-color="#1a1730"/>
+    </linearGradient>
+    <linearGradient id="lg-edge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4fd1c5"/>
+      <stop offset="0.5" stop-color="#a78bfa"/>
+      <stop offset="1" stop-color="#f5d90a"/>
+    </linearGradient>
+    <radialGradient id="lg-glow" cx="50%" cy="60%" r="60%">
+      <stop offset="0" stop-color="#a78bfa" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#a78bfa" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- badge -->
+  <rect width="512" height="512" rx="112" fill="url(#lg-bg)"/>
+  <rect x="14" y="14" width="484" height="484" rx="100" fill="none" stroke="url(#lg-edge)" stroke-opacity="0.85" stroke-width="6"/>
+  <circle cx="256" cy="256" r="206" fill="none" stroke="#ffffff" stroke-opacity="0.07" stroke-width="2" stroke-dasharray="4 14"/>
+  <ellipse cx="256" cy="300" rx="190" ry="130" fill="url(#lg-glow)"/>
+
+  <!-- Genshin: Anemo wind swirl -->
+  <g stroke="#74e0b0" stroke-width="9" stroke-linecap="round" fill="none">
+    <path d="M112 146h44a15 15 0 1 0-15-15"/>
+    <path d="M106 170h56a12 12 0 1 1-12 12"/>
+    <path d="M120 192h30"/>
+  </g>
+
+  <!-- Star Rail: four-point star on an orbit -->
+  <ellipse cx="256" cy="150" rx="54" ry="17" fill="none" stroke="#f2c15a" stroke-opacity="0.55" stroke-width="4" transform="rotate(-18 256 150)"/>
+  <path d="M256 104l10 36 36 10-36 10-10 36-10-36-36-10 36-10z" fill="#b9a4ff"/>
+
+  <!-- Zenless: CRT screen with a Z -->
+  <g>
+    <rect x="332" y="124" width="64" height="50" rx="9" fill="#101425" stroke="#f5d90a" stroke-width="5"/>
+    <path d="M344 137h18l-18 18h18" fill="none" stroke="#f5d90a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M352 124l-8-10" stroke="#f5d90a" stroke-width="4" stroke-linecap="round"/>
+  </g>
+
+  <!-- name in the middle -->
+  <text x="256" y="308" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="70" font-weight="800" letter-spacing="3" fill="#ffffff">GAME</text>
+  <text x="256" y="378" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="70" font-weight="800" letter-spacing="3" fill="#ffffff">HUB</text>
+
+  <g stroke="#9fb0d0" stroke-opacity="0.5" stroke-width="2">
+    <line x1="96" y1="424" x2="150" y2="424"/>
+    <line x1="362" y1="424" x2="416" y2="424"/>
+  </g>
+  <text x="256" y="432" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="600" letter-spacing="7" fill="#9fb0d0">HOYOVERSE</text>
+</svg>

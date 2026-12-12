@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>HoYoverse Game Hub — Genshin, Star Rail &amp; Zenless Zone Zero builds</title>
+<meta name="description" content="HoYoverse Game Hub — a fan-made reference for HoYoverse games: Genshin Impact, Honkai: Star Rail and Zenless Zone Zero. Character builds, artifact sets, materials and teams." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet" />
+<link rel="icon" type="image/svg+xml" href="assets/img/logo.svg" />
+<link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+<div class="bg-grid" aria-hidden="true"></div>
+
+<header class="topbar">
+  <a class="brand" href="#/">
+    <span class="brand-mark"><img src="assets/img/logo.svg" alt="" width="34" height="34" /></span>
+    <span class="brand-text">HOYO<span>VERSE</span> GAME HUB</span>
+  </a>
+  <nav class="mainnav" id="mainNav" aria-label="Main"></nav>
+  <button class="langtoggle notranslate" id="langToggle" translate="no" aria-label="Translate the website to Arabic" title="العربية" aria-pressed="false">AR</button>
+  <button class="navtoggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
+</header>
+<div id="google_translate_element" hidden></div>
+
+<main id="app" tabindex="-1"></main>
+
+<footer class="sitefoot">
+  <div class="foot-inner">
+    <p><strong>HoYoverse Game Hub</strong> — a fan-made reference for Genshin Impact, Honkai: Star Rail and Zenless Zone Zero.</p>
+    <p class="muted small">Unofficial fan project. All game names, characters and assets belong to HoYoverse / miHoYo. Build data is community consensus at the version noted per game and can change with patches — always double-check in-game before spending resin or Trailblaze Power.</p>
+  </div>
+</footer>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="modal-close" data-close aria-label="Close">✕</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script src="data/images.js"></script>
+<script src="data/icons.js"></script>
+<script src="data/map-icons.js"></script>
+<script src="data/genshin.js"></script>
+<script src="data/genshin-roster.js"></script>
+<script src="data/genshin-roster2.js"></script>
+<script src="data/genshin-nodkrai.js"></script>
+<script src="data/genshin-map.js"></script>
+<script src="data/genshin-materials.js"></script>
+<script src="data/genshin-weapons.js"></script>
+<script src="data/genshin-artifacts.js"></script>
+<script src="data/genshin-primogems.js"></script>
+<script src="data/tab-icons.js"></script>
+<script src="data/element-icons.js"></script>
+<script src="data/type-icons.js"></script>
+<script src="data/hsr.js"></script>
+<script src="data/hsr-roster.js"></script>
+<script src="data/zzz.js"></script>
+<script src="data/zzz-roster.js"></script>
+<script src="js/app.js"></script>
+<script>
+function googleTranslateElementInit(){
+  if(window.google && google.translate){
+    new google.translate.TranslateElement({pageLanguage:'en',includedLanguages:'ar',layout:google.translate.TranslateElement.InlineLayout.SIMPLE,autoDisplay:false},'google_translate_element');
+  }
+}
+</script>
+<script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+</body>
+</html>
