@@ -1734,10 +1734,23 @@
 
   if (installBtn) {
     installBtn.addEventListener("click", function () {
-      if (installEvent) {
-        installEvent.prompt();
-        installEvent.userChoice.then(function () { installEvent = null; }).catch(function () {});
-        return;
+      var e = installEvent;
+      if (e) {
+        installEvent = null;   // the saved event works only once
+        // prompt() returns a promise, and it refuses to open in some cases (no fresh
+        // user gesture, app already installed, desktop browser). When that happens,
+        // and when the user closes the dialog, show the steps instead of nothing.
+        try {
+          Promise.resolve(e.prompt()).then(function () {
+            return e.userChoice;
+          }).then(function (choice) {
+            if (!choice || choice.outcome !== "accepted") installHelp();
+          }).catch(function () { installHelp(); });
+          return;
+        } catch (err) {
+          installHelp();
+          return;
+        }
       }
       installHelp();
     });

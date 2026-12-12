@@ -2,7 +2,7 @@
 // Goal: the site opens when the phone has no connection, and it opens fast after
 // the first visit. The page shell is cached on install. Every other file is cached
 // the first time it is used (images, data files, styles).
-const VERSION = "hoyo-hub-v4";
+const VERSION = "hoyo-hub-v5";
 const SHELL = [
   "/",
   "/index.html",
@@ -78,7 +78,7 @@ self.addEventListener("fetch", function (event) {
   // Page loads: try the network first so new builds show up, else serve the cached shell.
   if (req.mode === "navigate") {
     event.respondWith(
-      fetch(req).then(function (res) {
+      fetch(req, { cache: "no-store" }).then(function (res) {
         const copy = res.clone();
         caches.open(VERSION).then(function (cache) { cache.put("/index.html", copy); });
         return res;
@@ -93,16 +93,18 @@ self.addEventListener("fetch", function (event) {
 
   // Scripts and styles: try the network first, so a new build shows up on the first
   // visit and old code can never win. Fall back to the cache when the phone is offline.
+  // The "?v=" part of the address is skipped, so the cached copy is found offline.
   if (req.destination === "script" || req.destination === "style" || /\.(js|css)$/.test(url.pathname)) {
+    const key = url.origin + url.pathname;
     event.respondWith(
-      fetch(req).then(function (res) {
+      fetch(req, { cache: "no-store" }).then(function (res) {
         if (res && res.ok) {
           const copy = res.clone();
-          caches.open(VERSION).then(function (cache) { cache.put(req, copy); });
+          caches.open(VERSION).then(function (cache) { cache.put(key, copy); });
         }
         return res;
       }).catch(function () {
-        return caches.match(req);
+        return caches.match(key);
       })
     );
     return;

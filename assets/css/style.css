@@ -14,7 +14,7 @@
   --shadow:0 24px 60px -28px rgba(0,0,0,.9);
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{
   margin:0;
   background:var(--bg);
@@ -57,6 +57,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   background:rgba(8,10,18,.78);
   backdrop-filter:blur(18px);
   border-bottom:1px solid var(--line);
+}
+/* keep the header clear of the notch and the phone status bar */
+@supports(padding:max(0px)){
+  .topbar{
+    padding-top:max(.7rem,env(safe-area-inset-top));
+    padding-left:max(clamp(1rem,4vw,2.2rem),env(safe-area-inset-left));
+    padding-right:max(clamp(1rem,4vw,2.2rem),env(safe-area-inset-right));
+  }
 }
 .brand{display:flex;align-items:center;gap:.6rem;flex-shrink:0}
 .brand-mark{
@@ -338,8 +346,10 @@ tbody tr:hover{background:rgba(255,255,255,.03)}
   }
   .mainnav.open{display:flex}
   .mainnav a{text-align:left}
-  .brand-text{display:none}
-  .topbar{gap:.7rem}
+  .topbar{gap:.55rem;padding:.55rem clamp(.7rem,3vw,1.2rem)}
+  .brand-text{font-size:.74rem;letter-spacing:.06em}
+  .langtoggle{margin-left:.1rem;padding:.34rem .55rem;font-size:.72rem}
+  .navtoggle{padding:.1rem .3rem}
   .navtoggle{display:block;margin-inline-start:auto}
   .grid-2,.grid-3,.guide-body,.detail-grid{grid-template-columns:1fr}
   .hero h1{max-width:100%}
