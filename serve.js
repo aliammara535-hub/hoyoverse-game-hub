@@ -10,6 +10,7 @@ const types = {
   ".webp": "image/webp",
   ".png": "image/png",
   ".svg": "image/svg+xml",
+  ".webmanifest": "application/manifest+json",
 };
 
 // Official Genshin Impact feed on HoYoLAB. type 1 = notices, 2 = events, 3 = news.

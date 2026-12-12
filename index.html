@@ -9,6 +9,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet" />
 <link rel="icon" type="image/svg+xml" href="assets/img/logo.svg" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="assets/img/icon-192.png" />
+<meta name="theme-color" content="#0a0e1c" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Hoyo Hub" />
 <link rel="stylesheet" href="assets/css/style.css" />
 </head>
 <body>
@@ -20,6 +27,9 @@
     <span class="brand-text">HOYO<span>VERSE</span> GAME HUB</span>
   </a>
   <nav class="mainnav" id="mainNav" aria-label="Main"></nav>
+  <button class="installbtn" id="installBtn" hidden>
+    <span aria-hidden="true">⤓</span><span class="installbtn-label">Get app</span>
+  </button>
   <button class="langtoggle notranslate" id="langToggle" translate="no" aria-label="Translate the website to Arabic" title="العربية" aria-pressed="false">AR</button>
   <button class="navtoggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
 </header>

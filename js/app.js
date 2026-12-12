@@ -1693,5 +1693,80 @@
   applyLangState(bootLang);
   setLangCookie(bootLang);
 
+  /* ---------------- install as an app (PWA) ---------------- */
+  // Android (Chrome) and desktop browsers fire `beforeinstallprompt`: we keep the event
+  // and open the real install dialog. iOS never fires it, so the button shows the steps
+  // for the “Add to Home Screen” menu instead.
+  var installBtn = document.getElementById("installBtn");
+  var installEvent = null;
+  var isStandalone = false;
+  try {
+    isStandalone = window.matchMedia("(display-mode: standalone)").matches ||
+      window.navigator.standalone === true;
+  } catch (e) {}
+
+  function isIos() {
+    var ua = navigator.userAgent || "";
+    return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  }
+
+  function showInstallButton() {
+    if (installBtn && !isStandalone) installBtn.hidden = false;
+  }
+
+  function installHelp() {
+    var steps = isIos()
+      ? ["Open this page in Safari.",
+         "Tap the Share button at the bottom of the screen. It is a square with an arrow.",
+         "Scroll down and tap “Add to Home Screen”.",
+         "Tap “Add”. The icon then sits next to your other apps."]
+      : ["Open the browser menu. It is the three dots at the top right.",
+         "Tap “Install app” or “Add to Home screen”.",
+         "Tap “Install”. The icon then sits next to your other apps."];
+    modalBody.innerHTML =
+      '<h3 id="modalTitle">Put the hub on your phone</h3>' +
+      '<p class="small muted">The hub then opens like a normal app: its own icon, full screen, and it keeps working when the phone has no connection.</p>' +
+      '<ol class="install-help">' + steps.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ol>" +
+      '<p class="small muted">On a computer, use the install button in the address bar of Chrome or Edge.</p>';
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+
+  if (installBtn) {
+    installBtn.addEventListener("click", function () {
+      if (installEvent) {
+        installEvent.prompt();
+        installEvent.userChoice.then(function () { installEvent = null; }).catch(function () {});
+        return;
+      }
+      installHelp();
+    });
+  }
+
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    installEvent = e;
+    showInstallButton();
+  });
+  window.addEventListener("appinstalled", function () {
+    isStandalone = true;
+    installEvent = null;
+    if (installBtn) installBtn.hidden = true;
+  });
+
+  // Show the button on every device that is not already running the installed app.
+  // Chrome opens its own install dialog through the saved event; every other browser
+  // gets the short help sheet.
+  showInstallButton();
+
+  // The service worker is what makes the app work with no connection. It needs
+  // https (or localhost), so skip it when the page is opened from a file.
+  if ("serviceWorker" in navigator &&
+      (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    });
+  }
+
   route();
 })();

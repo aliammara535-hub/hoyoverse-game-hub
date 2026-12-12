@@ -82,6 +82,19 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   transition:.18s;flex-shrink:0;
 }
 .langtoggle:hover{background:rgba(255,255,255,.1)}
+/* "Get the app" — installs the site as a phone app */
+.installbtn{
+  display:inline-flex;align-items:center;gap:.45rem;flex-shrink:0;cursor:pointer;
+  padding:.42rem .85rem;border-radius:999px;border:0;font-size:.78rem;font-weight:700;
+  letter-spacing:.04em;color:#07131a;background:linear-gradient(135deg,#4fd1c5,#a78bfa);
+  transition:.18s;
+}
+.installbtn[hidden]{display:none}
+.installbtn:hover{filter:brightness(1.12)}
+.installbtn:focus-visible{outline:2px solid #f5d90a;outline-offset:2px}
+.install-help{margin:.4rem 0 1rem;padding-inline-start:1.3rem;display:grid;gap:.55rem;font-size:.95rem}
+.install-help li{padding-inline-start:.2rem}
+@media(max-width:720px){.installbtn{padding:.44rem .6rem;font-size:.72rem;letter-spacing:.02em}}
 /* hide google translate chrome (toolbar iframe + widget) */
 body > div.skiptranslate{display:none!important;}
 .goog-te-banner-frame.skiptranslate{display:none!important;}
@@ -322,6 +335,8 @@ tbody tr:hover{background:rgba(255,255,255,.03)}
   }
   .mainnav.open{display:flex}
   .mainnav a{text-align:left}
+  .brand-text{display:none}
+  .topbar{gap:.7rem}
   .navtoggle{display:block;margin-inline-start:auto}
   .grid-2,.grid-3,.guide-body,.detail-grid{grid-template-columns:1fr}
   .hero h1{max-width:100%}
