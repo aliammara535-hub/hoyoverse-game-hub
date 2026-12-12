@@ -90,11 +90,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   transition:.18s;
 }
 .installbtn[hidden]{display:none}
+/* inside the installed app the button is not needed */
+@media(display-mode:standalone){.installbtn{display:none}}
 .installbtn:hover{filter:brightness(1.12)}
 .installbtn:focus-visible{outline:2px solid #f5d90a;outline-offset:2px}
 .install-help{margin:.4rem 0 1rem;padding-inline-start:1.3rem;display:grid;gap:.55rem;font-size:.95rem}
 .install-help li{padding-inline-start:.2rem}
-@media(max-width:720px){.installbtn{padding:.44rem .6rem;font-size:.72rem;letter-spacing:.02em}}
+@media(max-width:720px){.installbtn{padding:.44rem .6rem;font-size:.72rem;letter-spacing:.02em;gap:.3rem}}
+@media(max-width:400px){.installbtn{padding:.4rem .5rem;font-size:.68rem}}
 /* hide google translate chrome (toolbar iframe + widget) */
 body > div.skiptranslate{display:none!important;}
 .goog-te-banner-frame.skiptranslate{display:none!important;}
