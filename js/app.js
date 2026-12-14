@@ -22,36 +22,38 @@
     ["teams", "Teams"],
     ["materials", "Materials"]
   ];
-  // Genshin gets a live news tab and an open world map to browse.
+  // Each game shows the gear and the currency it actually has. Banners sits after Characters.
   function tabsFor(g) {
+    var out;
     if (g.id === "hsr") {
-      var h = TABS.slice();
-      if (window.GAME_WEAPONS && window.GAME_WEAPONS.hsr) h.splice(2, 0, ["lightcones", "Light cones"]);
-      var ci = h.findIndex(function (t) { return t[0] === "lightcones"; });
-      if (window.HSR_PULLS) h.splice(ci > -1 ? ci + 1 : 2, 0, ["pulls", "Stellar Jade"]);
-      return h;
+      out = [["overview", "Overview"], ["characters", "Characters"], ["banners", "Banners"]];
+      if (window.GAME_WEAPONS && window.GAME_WEAPONS.hsr) out.push(["lightcones", "Light cones"]);
+      if (window.GAME_ARTIFACTS && window.GAME_ARTIFACTS.hsr) out.push(["relics", "Relics"]);
+      if (window.HSR_PULLS) out.push(["pulls", "Stellar Jade"]);
+      return out.concat([["builds", "Build guides"], ["teams", "Teams"], ["materials", "Materials"]]);
     }
     if (g.id === "zzz") {
-      var z = TABS.slice();
-      var zi = 2;
-      if (window.GAME_WEAPONS && window.GAME_WEAPONS.zzz) { z.splice(zi, 0, ["wengines", "W-Engines"]); zi++; }
-      if (window.ZZZ_PULLS) z.splice(zi, 0, ["pulls", "Polychromes"]);
-      return z;
+      out = [["overview", "Overview"], ["characters", "Characters"], ["banners", "Banners"]];
+      if (window.GAME_WEAPONS && window.GAME_WEAPONS.zzz) out.push(["wengines", "W-Engines"]);
+      if (window.GAME_ARTIFACTS && window.GAME_ARTIFACTS.zzz) out.push(["discs", "Drive discs"]);
+      if (window.ZZZ_PULLS) out.push(["pulls", "Polychromes"]);
+      return out.concat([["builds", "Build guides"], ["teams", "Teams"], ["materials", "Materials"]]);
     }
-    if (g.id !== "genshin") return TABS;
-    var out = TABS.slice();
-    out.splice(1, 0, ["news", "News"]);
-    if (window.GAME_MAP) out.splice(3, 0, ["map", "Map"]);
-    if (window.GENSHIN_PRIMOGEMS) out.splice(4, 0, ["primogems", "Primogems"]);
-    if (window.GAME_WEAPONS) out.splice(6, 0, ["weapons", "Weapons"]);
-    var wi = out.findIndex(function (t) { return t[0] === "weapons"; });
-    if (window.GAME_ARTIFACTS) out.splice(wi > -1 ? wi + 1 : out.length - 1, 0, ["artifacts", "Artifacts"]);
+    out = [["overview", "Overview"], ["news", "News"], ["characters", "Characters"], ["banners", "Banners"]];
+    if (window.GAME_MAP) out.push(["map", "Map"]);
+    if (window.GENSHIN_PRIMOGEMS) out.push(["primogems", "Primogems"]);
+    out.push(["builds", "Build guides"]);
+    if (window.GAME_WEAPONS && window.GAME_WEAPONS.genshin) out.push(["weapons", "Weapons"]);
+    if (window.GAME_ARTIFACTS && window.GAME_ARTIFACTS.genshin) out.push(["artifacts", "Artifacts"]);
+    out.push(["teams", "Teams"], ["materials", "Materials"]);
     return out;
   }
 
   // Region filter: the two newest regions come first so their sheets are easy to reach.
   var REGION_ORDER = ["Nod-Krai", "Snezhnaya"];
   var pendingRegion = null;
+  // A result picked in the search sheet: open it after the game page renders.
+  var pendingOpen = null;
   function regionsOf(g) {
     var list = [];
     g.characters.forEach(function (c) { if (c.region && list.indexOf(c.region) === -1) list.push(c.region); });
@@ -135,7 +137,8 @@
       '<a href="#/" data-nav="home" class="' + (activeId === "home" ? "active" : "") + '">Home</a>' +
       GAMES.map(function (g) {
         return '<a href="#/' + g.id + '" data-nav="' + g.id + '" class="' + (activeId === g.id ? "active" : "") + '">' + esc(g.short) + "</a>";
-      }).join("");
+      }).join("") +
+      '<button class="navsearch" id="navSearch" type="button" aria-label="Search the site">Search</button>';
   }
 
   /* ---------------- home ---------------- */
@@ -238,6 +241,9 @@
       if (!hsrc && tab === "overview") hsrc = g.image;
       if (!hsrc && tab === "lightcones") hsrc = ((window.GAME_WEAPONS || {}).hsr || {}).icon || "";
       if (!hsrc && tab === "wengines") hsrc = ((window.GAME_WEAPONS || {}).zzz || {}).icon || "";
+      if (!hsrc && tab === "relics") hsrc = ((window.GAME_ARTIFACTS || {}).hsr || {}).icon || "";
+      if (!hsrc && tab === "discs") hsrc = ((window.GAME_ARTIFACTS || {}).zzz || {}).icon || "";
+      if (!hsrc && tab === "banners") hsrc = hui.characters || g.image;
       if (!hsrc) return "";
       return '<img class="tab-ic" src="' + esc(hsrc) + '" alt="" loading="lazy" onerror="this.remove()" />';
     }
@@ -249,6 +255,7 @@
     if (tab === "overview") src = g.image;
     else if (tab === "news") src = ui.paimon || g.image;
     else if (tab === "characters") src = (art.anastasya || art.nefer || {}).icon || "";
+    else if (tab === "banners") src = (art.furina || art.mavuika || {}).icon || ui.fate || "";
     else if (tab === "map") src = (window.GAME_MAP || {}).image || "";
     else if (tab === "primogems") src = ui.primogem || ui.fate || "";
     else if (tab === "builds") {
@@ -307,21 +314,32 @@
     else if (tab === "map") host.innerHTML = viewMap(g);
     else if (tab === "primogems") host.innerHTML = viewPrimogems(g);
     else if (tab === "lightcones" || tab === "wengines") host.innerHTML = viewGear(g);
+    else if (tab === "banners") host.innerHTML = viewBanners(g);
     else if (tab === "pulls") host.innerHTML = viewPulls(g);
     else if (tab === "builds") host.innerHTML = viewBuilds(g);
     else if (tab === "teams") host.innerHTML = viewTeams(g);
     else if (tab === "weapons") host.innerHTML = viewWeapons(g);
-    else if (tab === "artifacts") host.innerHTML = viewArtifacts(g);
+    else if (tab === "artifacts" || tab === "relics" || tab === "discs") host.innerHTML = viewSets(g);
     else host.innerHTML = viewMaterials(g);
 
     if (tab === "news") wireNews(g);
     if (tab === "materials") wireMaterials(g);
     if (tab === "weapons") wireWeapons(g);
-    if (tab === "artifacts") wireArtifacts(g);
+    if (tab === "artifacts" || tab === "relics" || tab === "discs") wireSets(g);
     if (tab === "characters") wireCharacters(g);
     if (tab === "map") wireMap(g);
+    if (pendingOpen && pendingOpen.game === g.id) {
+      var po = pendingOpen;
+      pendingOpen = null;
+      if (po.kind === "char") {
+        var pc = g.characters.find(function (x) { return x.id === po.id; });
+        if (pc) openChar(g, pc);
+      } else if (po.kind === "gear") openWeapon(g, po.name, po.noun);
+      else if (po.kind === "set") openArtifact(g, po.name, po.word);
+    }
     if (tab === "primogems") wirePrimogems(g);
     if (tab === "lightcones" || tab === "wengines") wireGear(g);
+    if (tab === "banners") wireBanners(g);
     if (tab === "pulls") wirePulls(g);
     window.scrollTo({ top: 0, behavior: "instant" in window ? "auto" : "auto" });
   }
@@ -1124,15 +1142,38 @@
       '<div class="note" style="margin-top:1.4rem"><strong>Where the best-for line comes from.</strong> ' + esc(cfg.note) + '</div>';
   }
 
-  /* ---------- artifact sets (Genshin) ---------- */
-  function wireArtifacts(g) {
-    wireCardFilter({ box: 'artifactCatalog', chips: 'artifactChips', input: 'artifactSearch', empty: 'artifactEmpty', chipAttr: 'data-agroup' });
+  /* ---------- artifact, relic and Drive Disc sets ---------- */
+  var SETS = {
+    genshin: {
+      title: "Artifact sets",
+      noun: "Artifact set",
+      intro: "Every artifact set in Genshin Impact with what its 2-piece and 4-piece bonuses do and the characters that wear it. Click a set icon to open the full explanation.",
+      note: "The characters are the community-standard picks for the set, plus the ones whose build sheet on this site names it. A set with no names yet is a starter or niche set — the card says what it is for instead. Bonus text and set art come from the Genshin Impact wiki."
+    },
+    hsr: {
+      title: "Relic sets",
+      noun: "Relic set",
+      intro: "Every relic set and planar ornament with what its 2-piece and 4-piece bonuses do and the characters that wear it. Click a set icon to open the full text.",
+      note: "The names are the characters whose build sheet on this site lists the set. Sheets normally name the relic set only, so a planar ornament often has no name. Bonus text and set art come from the Star Rail wiki."
+    },
+    zzz: {
+      title: "Drive Disc sets",
+      noun: "Drive Disc set",
+      intro: "Every Drive Disc set with its 2-piece and 4-piece bonuses and the Agents that wear it. Click a set icon to open the full text.",
+      note: "The names are the Agents whose build sheet on this site lists the set. A set with no name is one that no sheet uses yet. Bonus text and art come from the ZZZ wiki."
+    }
+  };
 
-    var box = document.getElementById('artifactCatalog');
+  function wireSets(g) {
+    var cfg = SETS[g.id];
+    if (!cfg) return;
+    wireCardFilter({ box: 'setCatalog', chips: 'setChips', input: 'setSearch', empty: 'setEmpty', chipAttr: 'data-sgroup' });
+
+    var box = document.getElementById('setCatalog');
     if (!box) return;
     function open(card) {
       var name = card && card.getAttribute('data-artifact');
-      if (name) openArtifact(g, name);
+      if (name) openArtifact(g, name, cfg.noun);
     }
     box.addEventListener('click', function (e) {
       open(e.target.closest('.ar-card'));
@@ -1157,7 +1198,7 @@
   }
 
   // The detail sheet: what the set does, its two bonuses, its pieces and who wears it.
-  function openArtifact(g, name) {
+  function openArtifact(g, name, word) {
     var a = findArtifact(g, name);
     if (!a) return;
     var users = (a.best || []).map(function (n) {
@@ -1173,7 +1214,7 @@
     var html = '<div class="wp-modal ar-modal">' +
       '<div class="wp-head">' +
         (a.icon ? '<img class="wp-art" src="' + esc(a.icon) + '" alt="" />' : '') +
-        '<div><span class="wp-kind">' + esc(a.rarity ? a.rarity + '★ ' : '') + 'Artifact set</span>' +
+        '<div><span class="wp-kind">' + esc(a.rarity ? a.rarity + '★ ' : '') + esc(word || 'Artifact set') + '</span>' +
           '<h3 style="margin:.15rem 0 .35rem">' + esc(a.name) + '</h3>' +
           '<div class="wp-stats">' +
             '<span><b>Pieces</b>' + (a.pieces || []).length + '</span>' +
@@ -1195,7 +1236,7 @@
         (users ? '<div class="wp-users">' + users + '</div>' : '') +
         '<p class="small muted" style="margin:.2rem 0 0">' + esc(a.best && a.best.length
           ? 'Community-standard picks, plus the characters whose build sheet on this site lists this set.'
-          : 'No build sheet on this site lists this set yet. ' + (a.note || '')) + '</p>' +
+          : 'No build sheet on this site lists this set yet. ' + (a.note || 'The 2-piece bonus above is what it adds.')) + '</p>' +
       '</div>' +
     '</div>';
 
@@ -1210,7 +1251,7 @@
     var two = a.two ? '2pc: ' + a.two : 'No 2-piece bonus';
     if (a.four) two += ' · 4pc: ' + a.four;
     var best = a.best && a.best.length
-      ? 'Best for: ' + a.best.slice(0, 4).map(function (n) { return esc(n); }).join(', ') +
+      ? 'Best for: ' + a.best.slice(0, 4).join(', ') +
         (a.best.length > 4 ? ' +' + (a.best.length - 4) + ' more' : '')
       : (a.note || 'Best fit: a character that wants this bonus.');
     var search = [a.name, groupId, a.two, a.four, a.note, best].join(' ').toLowerCase();
@@ -1229,21 +1270,22 @@
     '</article>';
   }
 
-  function viewArtifacts(g) {
-    var cat = (window.GAME_ARTIFACTS && window.GAME_ARTIFACTS[g.id]) || null;
+  function viewSets(g) {
+    var cfg = SETS[g.id];
+    var cat = cfg && (window.GAME_ARTIFACTS || {})[g.id];
     if (!cat || !cat.groups || !cat.groups.length) return viewMaterials(g);
 
-    return '<div class="section-head"><div><h2>Artifact sets</h2>' +
-        '<p>Every artifact set in Genshin Impact with what its 2-piece and 4-piece bonuses do and the characters that wear it. Click a set icon to open the full explanation. ' + cat.total + ' sets.</p></div>' +
+    return '<div class="section-head"><div><h2>' + esc(cfg.title) + '</h2>' +
+        '<p>' + esc(cfg.intro) + ' ' + cat.total + ' sets.</p></div>' +
         '<span class="count">' + cat.total + ' sets</span></div>' +
-      '<div class="filters" id="artifactChips">' +
-        '<button class="chip active" type="button" data-agroup="all">All <b>' + cat.total + '</b></button>' +
+      '<div class="filters" id="setChips">' +
+        '<button class="chip active" type="button" data-sgroup="all">All <b>' + cat.total + '</b></button>' +
         cat.groups.map(function (gr) {
-          return '<button class="chip" type="button" data-agroup="' + esc(gr.id) + '">' + esc(gr.name) + ' <b>' + gr.items.length + '</b></button>';
+          return '<button class="chip" type="button" data-sgroup="' + esc(gr.id) + '">' + esc(gr.name) + ' <b>' + gr.items.length + '</b></button>';
         }).join('') +
       '</div>' +
-      '<div class="filters"><input class="search" id="artifactSearch" type="search" placeholder="Search a set, a bonus or a character…" aria-label="Search artifact sets" /></div>' +
-      '<div class="mat-catalog" id="artifactCatalog">' +
+      '<div class="filters"><input class="search" id="setSearch" type="search" placeholder="Search a set, a bonus or a character…" aria-label="Search ' + esc(cfg.title) + '" /></div>' +
+      '<div class="mat-catalog" id="setCatalog">' +
         cat.groups.map(function (gr) {
           if (!gr.items.length) return '';
           return '<section class="mat-group" data-group="' + esc(gr.id) + '">' +
@@ -1252,9 +1294,9 @@
             '<div class="mat-grid">' + gr.items.map(function (a) { return artifactCard(a, gr.id); }).join('') + '</div>' +
           '</section>';
         }).join('') +
-        '<p class="mat-empty" id="artifactEmpty" hidden>No artifact set matches that search.</p>' +
+        '<p class="mat-empty" id="setEmpty" hidden>No set matches that search.</p>' +
       '</div>' +
-      '<div class="note" style="margin-top:1.4rem"><strong>Where the best-character line comes from.</strong> The characters are the community-standard picks for the set, plus the ones whose build sheet on this site names it. A set with no names yet is a starter or niche set — the card says what it is for instead. Bonus text and set art come from the Genshin Impact wiki.</div>';
+      '<div class="note" style="margin-top:1.4rem"><strong>Where the best-character line comes from.</strong> ' + esc(cfg.note) + '</div>';
   }
 
   function viewMaterials(g) {
@@ -1459,6 +1501,144 @@
       apply(chip.getAttribute("data-era"));
     });
     apply("");
+  }
+
+  /* ---------------- banners ---------------- */
+  function cmpVersion(a, b) {
+    var pa = String(a || "0").split(".").map(Number);
+    var pb = String(b || "0").split(".").map(Number);
+    for (var i = 0; i < Math.max(pa.length, pb.length); i++) {
+      var d = (pa[i] || 0) - (pb[i] || 0);
+      if (d) return d;
+    }
+    return 0;
+  }
+
+  function viewBanners(g) {
+    var b = (window.GAME_BANNERS || {})[g.id] || {};
+    var five = g.characters.filter(function (c) { return (c.rarity || 0) >= 5 && c.version; });
+    five.sort(function (a, c) { return cmpVersion(c.version, a.version); });
+    var fresh = five.filter(function (c) { return c.status === "new" || c.status === "upcoming"; });
+    var list = (fresh.length ? fresh : five).slice(0, 8);
+
+    var cards = list.map(function (c) {
+      var art = artFor(g, c) || {};
+      var src = art.banner || art.icon || "";
+      var gear = (c.build || {}).best || "";
+      var gearOut = /^tba\b/i.test(gear);
+      if (gearOut) gear = "Signature gear not out yet";
+      return '<button class="banner-card" data-char="' + esc(c.id) + '" style="--ec:' + colorOf(c.element) + '">' +
+        (src ? '<img class="banner-art" src="' + esc(src) + '" alt="" loading="lazy" />' : "") +
+        '<span class="banner-info">' +
+          '<span class="banner-name">' + esc(c.name) + "</span>" +
+          '<span class="banner-sub">' + esc([c.element, c.role, c.version].filter(Boolean).join(" · ")) + "</span>" +
+          (gear ? '<span class="banner-gear">' + (gearOut ? "" : itemIcon(g, gear, "iicon sm")) + esc(gear) + "</span>" : "") +
+        "</span>" +
+        statusTag(c.status) +
+      "</button>";
+    }).join("");
+
+    return '<div class="section-head"><div><h2>Banners</h2>' +
+        "<p>Who is featured in the live version and what comes next. Tap a card to open that character's sheet.</p></div>" +
+        '<span class="count">' + esc(b.current || g.version) + "</span></div>" +
+      '<div class="panel banner-now">' +
+        '<div class="kv"><span>Live version</span><span>' + esc(g.version) + "</span></div>" +
+        (b.window ? '<p style="margin:.6rem 0 0">' + esc(b.window) + "</p>" : "") +
+        (b.next ? '<p style="margin:.4rem 0 0"><strong>Next:</strong> ' + esc(b.next) + "</p>" : "") +
+        (b.note ? '<p class="small muted" style="margin:.7rem 0 0">' + esc(b.note) + "</p>" : "") +
+      "</div>" +
+      '<h3 class="banner-h">Newest 5★</h3>' +
+      '<div class="banner-grid">' + cards + "</div>" +
+      '<div class="note" style="margin-top:1.4rem"><strong>About this tab.</strong> The cards are the newest 5★ units in this codex, marked New or Upcoming on their sheets. Dates come from the version schedules. A banner can change, so check the in-game screen before you spend.</div>';
+  }
+
+  function wireBanners(g) {
+    var host = document.getElementById("tabContent");
+    if (!host) return;
+    host.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-char]");
+      if (!btn) return;
+      var c = g.characters.find(function (x) { return x.id === btn.getAttribute("data-char"); });
+      if (c) openChar(g, c);
+    });
+  }
+
+  /* ---------------- site search ---------------- */
+  var searchIndexCache = null;
+
+  function gearTabOf(id) { return id === "genshin" ? "weapons" : id === "zzz" ? "wengines" : "lightcones"; }
+  function gearNounOf(id) { return id === "genshin" ? "weapon" : id === "zzz" ? "W-Engine" : "Light Cone"; }
+  function setTabOf(id) { return id === "genshin" ? "artifacts" : id === "zzz" ? "discs" : "relics"; }
+  function setNounOf(id) { return id === "genshin" ? "Artifact set" : id === "zzz" ? "Drive Disc set" : "Relic set"; }
+
+  function siteIndex() {
+    if (searchIndexCache) return searchIndexCache;
+    var out = [];
+    GAMES.forEach(function (g) {
+      (g.characters || []).forEach(function (c) {
+        var art = artFor(g, c) || {};
+        out.push({ game: g.id, kind: "char", id: c.id, name: c.name, sub: g.short + " · " + [c.element, c.role].filter(Boolean).join(" · "), hash: "#/" + g.id + "/characters", icon: art.icon || "" });
+      });
+      var gear = (window.GAME_WEAPONS || {})[g.id];
+      if (gear) gear.groups.forEach(function (gr) {
+        gr.items.forEach(function (w) {
+          out.push({ game: g.id, kind: "gear", name: w.name, sub: g.short + " · " + (w.type || gr.name), hash: "#/" + g.id + "/" + gearTabOf(g.id), icon: w.icon || "", noun: gearNounOf(g.id) });
+        });
+      });
+      var sets = (window.GAME_ARTIFACTS || {})[g.id];
+      if (sets) sets.groups.forEach(function (gr) {
+        gr.items.forEach(function (s) {
+          out.push({ game: g.id, kind: "set", name: s.name, sub: g.short + " · " + gr.name, hash: "#/" + g.id + "/" + setTabOf(g.id), icon: s.icon || "", word: setNounOf(g.id) });
+        });
+      });
+    });
+    searchIndexCache = out;
+    return out;
+  }
+
+  function searchRender(q) {
+    var list = document.getElementById("searchResults");
+    var count = document.getElementById("searchCount");
+    if (!list) return;
+    var index = siteIndex();
+    var query = String(q || "").trim().toLowerCase();
+    var hits = query ? index.filter(function (it) {
+      return (it.name + " " + it.sub).toLowerCase().indexOf(query) > -1;
+    }) : index.slice();
+    if (count) count.textContent = query ? hits.length + " of " + index.length + " entries" : index.length + " entries";
+    hits = hits.slice(0, 40);
+    list.innerHTML = hits.length ? hits.map(function (it, i) {
+      return '<button class="sresult" type="button" data-sr="' + i + '">' +
+        (it.icon ? '<img src="' + esc(it.icon) + '" alt="" loading="lazy" onerror="this.remove()" />' : '<span class="sresult-ph">' + esc(it.name.charAt(0)) + "</span>") +
+        "<span><b>" + esc(it.name) + "</b><small>" + esc(it.sub) + "</small></span>" +
+      "</button>";
+    }).join("") : '<p class="muted">Nothing matches that. Try another spelling.</p>';
+    list._hits = hits;
+  }
+
+  function openSearch() {
+    modalBody.innerHTML =
+      '<h3 id="modalTitle">Search the hub</h3>' +
+      '<p class="small muted">Find a character, a weapon, a Light Cone, a W-Engine or a set. Pick a result to open its sheet.</p>' +
+      '<input class="search" id="siteSearch" type="search" placeholder="Type a name…" aria-label="Search the site" />' +
+      '<p class="small muted" id="searchCount" style="margin:.5rem 0 .3rem"></p>' +
+      '<div class="sresults" id="searchResults"></div>';
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+    var input = document.getElementById("siteSearch");
+    searchRender("");
+    input.addEventListener("input", function () { searchRender(this.value); });
+    setTimeout(function () { try { input.focus(); } catch (e) {} }, 30);
+    var list = document.getElementById("searchResults");
+    list.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-sr]");
+      if (!btn) return;
+      var it = (list._hits || [])[Number(btn.getAttribute("data-sr"))];
+      if (!it) return;
+      pendingOpen = { game: it.game, kind: it.kind, id: it.id, name: it.name, noun: it.noun, word: it.word };
+      closeModal();
+      if (location.hash === it.hash) route(); else location.hash = it.hash;
+    });
   }
 
   /* ---------------- pulls (Star Rail, Zenless) ---------------- */
@@ -1875,6 +2055,14 @@
   window.addEventListener("hashchange", route);
   document.addEventListener("click", function (e) {
     if (e.target.closest("[data-close]")) closeModal();
+  });
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest("#navSearch")) return;
+    var nav = document.getElementById("mainNav");
+    if (nav) nav.classList.remove("open");
+    var toggle = document.getElementById("navToggle");
+    if (toggle) toggle.setAttribute("aria-expanded", "false");
+    openSearch();
   });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && !modal.hidden) closeModal();
