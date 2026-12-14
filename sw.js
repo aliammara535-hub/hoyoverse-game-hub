@@ -2,7 +2,7 @@
 // Goal: the site opens when the phone has no connection, and it opens fast after
 // the first visit. The page shell is cached on install. Every other file is cached
 // the first time it is used (images, data files, styles).
-const VERSION = "hoyo-hub-v9";
+const VERSION = "hoyo-hub-v10";
 const SHELL = [
   "/",
   "/index.html",

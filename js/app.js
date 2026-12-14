@@ -33,7 +33,9 @@
     }
     if (g.id === "zzz") {
       var z = TABS.slice();
-      if (window.ZZZ_PULLS) z.splice(2, 0, ["pulls", "Polychromes"]);
+      var zi = 2;
+      if (window.GAME_WEAPONS && window.GAME_WEAPONS.zzz) { z.splice(zi, 0, ["wengines", "W-Engines"]); zi++; }
+      if (window.ZZZ_PULLS) z.splice(zi, 0, ["pulls", "Polychromes"]);
       return z;
     }
     if (g.id !== "genshin") return TABS;
@@ -235,6 +237,7 @@
       var hsrc = hui[tab] || "";
       if (!hsrc && tab === "overview") hsrc = g.image;
       if (!hsrc && tab === "lightcones") hsrc = ((window.GAME_WEAPONS || {}).hsr || {}).icon || "";
+      if (!hsrc && tab === "wengines") hsrc = ((window.GAME_WEAPONS || {}).zzz || {}).icon || "";
       if (!hsrc) return "";
       return '<img class="tab-ic" src="' + esc(hsrc) + '" alt="" loading="lazy" onerror="this.remove()" />';
     }
@@ -303,7 +306,7 @@
     else if (tab === "characters") host.innerHTML = viewCharacters(g);
     else if (tab === "map") host.innerHTML = viewMap(g);
     else if (tab === "primogems") host.innerHTML = viewPrimogems(g);
-    else if (tab === "lightcones") host.innerHTML = viewLightCones(g);
+    else if (tab === "lightcones" || tab === "wengines") host.innerHTML = viewGear(g);
     else if (tab === "pulls") host.innerHTML = viewPulls(g);
     else if (tab === "builds") host.innerHTML = viewBuilds(g);
     else if (tab === "teams") host.innerHTML = viewTeams(g);
@@ -318,7 +321,7 @@
     if (tab === "characters") wireCharacters(g);
     if (tab === "map") wireMap(g);
     if (tab === "primogems") wirePrimogems(g);
-    if (tab === "lightcones") wireLightCones(g);
+    if (tab === "lightcones" || tab === "wengines") wireGear(g);
     if (tab === "pulls") wirePulls(g);
     window.scrollTo({ top: 0, behavior: "instant" in window ? "auto" : "auto" });
   }
@@ -960,7 +963,7 @@
   function openWeapon(g, name, kind) {
     var w = findWeapon(g, name);
     if (!w) return;
-    var noun = kind === "cone" ? "Light Cone" : "weapon";
+    var noun = kind || "weapon";
     var users = (w.best || []).map(function (n) {
       var c = g.characters.find(function (x) { return x.name === n; }) || null;
       var art = c ? artFor(g, c) : {};
@@ -978,7 +981,7 @@
           '<h3 style="margin:.15rem 0 .35rem">' + esc(w.name) + '</h3>' +
           '<div class="wp-stats">' +
             (w.atk ? '<span><b>Base ATK</b>' + w.atk + '</span>' : '') +
-            (w.stat ? '<span><b>Sub stat</b>' + esc(w.stat) + '</span>' : '') +
+            (w.stat ? '<span><b>' + (kind ? 'Stats' : 'Sub stat') + '</b>' + esc(w.stat) + '</span>' : '') +
             (w.obtain ? '<span><b>Source</b>' + esc(w.obtain) + '</span>' : '') +
           '</div>' +
         '</div>' +
@@ -1002,7 +1005,7 @@
     var stars = w.rarity ? new Array(w.rarity + 1).join('★') : '';
     var meta = esc(w.type) + (w.atk ? ' · Base ATK ' + w.atk : '') + (w.stat ? ' · ' + esc(w.stat) : '');
     var best = w.best && w.best.length
-      ? 'Best for: ' + w.best.slice(0, 4).map(function (n) { return esc(n); }).join(', ') +
+      ? 'Best for: ' + w.best.slice(0, 4).join(', ') +
         (w.best.length > 4 ? ' +' + (w.best.length - 4) + ' more' : '')
       : w.fit;
     var search = [w.name, groupId, w.type, w.stat, w.passive, w.effect, best].join(' ').toLowerCase();
@@ -1049,15 +1052,36 @@
       '<div class="note" style="margin-top:1.4rem"><strong>Where the best-for line comes from.</strong> The characters are the ones whose build sheet on this site lists the weapon as their main pick or an alternative. When no sheet uses a weapon, the line says what kind of character its secondary stat suits instead. Base ATK is the level 1 value.</div>';
   }
 
-  /* ---------- Light Cones (Star Rail) ---------- */
-  function wireLightCones(g) {
-    wireCardFilter({ box: 'coneCatalog', chips: 'coneChips', input: 'coneSearch', empty: 'coneEmpty', chipAttr: 'data-cgroup' });
+  /* ---------- gear catalogs (Star Rail Light Cones, Zenless W-Engines) ---------- */
+  var GEAR = {
+    hsr: {
+      title: "Light Cones",
+      noun: "Light Cone",
+      plural: "cones",
+      data: function () { return (window.GAME_WEAPONS || {}).hsr; },
+      intro: "Every Light Cone in the game, sorted by the path that can wear it, with its passive and the characters it suits. Click a cone to open its best characters.",
+      note: "The names are the characters whose build sheet on this site lists the cone as their main pick or an alternative, plus the cone's featured character on the wiki. A cone with no name is a general stat stick — the card says what its path wants instead. Art and passive text come from the Star Rail wiki."
+    },
+    zzz: {
+      title: "W-Engines",
+      noun: "W-Engine",
+      plural: "engines",
+      data: function () { return (window.GAME_WEAPONS || {}).zzz; },
+      intro: "Every W-Engine in the game, sorted by specialty, with its rank, base stats, passive and the Agents it suits. Click an engine to open its best Agents.",
+      note: "The names are the Agents whose build sheet on this site lists the engine as their main pick or an alternative, plus the engine's exclusive owner on the wiki. An engine with no name is a general stat stick — the card says what its specialty wants instead. Art and passive text come from the ZZZ wiki."
+    }
+  };
 
-    var box = document.getElementById('coneCatalog');
+  function wireGear(g) {
+    var cfg = GEAR[g.id];
+    if (!cfg) return;
+    wireCardFilter({ box: 'gearCatalog', chips: 'gearChips', input: 'gearSearch', empty: 'gearEmpty', chipAttr: 'data-ggroup' });
+
+    var box = document.getElementById('gearCatalog');
     if (!box) return;
     function open(card) {
       var name = card && card.getAttribute('data-weapon');
-      if (name) openWeapon(g, name, 'cone');
+      if (name) openWeapon(g, name, cfg.noun);
     }
     box.addEventListener('click', function (e) {
       open(e.target.closest('.wp-card'));
@@ -1071,21 +1095,22 @@
     });
   }
 
-  function viewLightCones(g) {
-    var cat = (window.GAME_WEAPONS && window.GAME_WEAPONS.hsr) || null;
+  function viewGear(g) {
+    var cfg = GEAR[g.id];
+    var cat = cfg && cfg.data();
     if (!cat || !cat.groups || !cat.groups.length) return viewMaterials(g);
 
-    return '<div class="section-head"><div><h2>Light Cones</h2>' +
-        '<p>Every Light Cone in the game, sorted by the path that can wear it, with its passive and the characters it suits. Click a cone to open its best characters. ' + cat.total + ' cones.</p></div>' +
-        '<span class="count">' + cat.total + ' cones</span></div>' +
-      '<div class="filters" id="coneChips">' +
-        '<button class="chip active" type="button" data-cgroup="all">All <b>' + cat.total + '</b></button>' +
+    return '<div class="section-head"><div><h2>' + esc(cfg.title) + '</h2>' +
+        '<p>' + esc(cfg.intro) + ' ' + cat.total + ' ' + esc(cfg.plural) + '.</p></div>' +
+        '<span class="count">' + cat.total + ' ' + esc(cfg.plural) + '</span></div>' +
+      '<div class="filters" id="gearChips">' +
+        '<button class="chip active" type="button" data-ggroup="all">All <b>' + cat.total + '</b></button>' +
         cat.groups.map(function (gr) {
-          return '<button class="chip" type="button" data-cgroup="' + esc(gr.id) + '">' + esc(gr.name) + ' <b>' + gr.items.length + '</b></button>';
+          return '<button class="chip" type="button" data-ggroup="' + esc(gr.id) + '">' + esc(gr.name) + ' <b>' + gr.items.length + '</b></button>';
         }).join('') +
       '</div>' +
-      '<div class="filters"><input class="search" id="coneSearch" type="search" placeholder="Search a cone, a path or a character…" aria-label="Search Light Cones" /></div>' +
-      '<div class="mat-catalog" id="coneCatalog">' +
+      '<div class="filters"><input class="search" id="gearSearch" type="search" placeholder="Search a ' + esc(cfg.noun.toLowerCase()) + ', a stat or a character…" aria-label="Search ' + esc(cfg.title) + '" /></div>' +
+      '<div class="mat-catalog" id="gearCatalog">' +
         cat.groups.map(function (gr) {
           if (!gr.items.length) return '';
           return '<section class="mat-group" data-group="' + esc(gr.id) + '">' +
@@ -1094,9 +1119,9 @@
             '<div class="mat-grid">' + gr.items.map(function (w) { return weaponCard(w, gr.id); }).join('') + '</div>' +
           '</section>';
         }).join('') +
-        '<p class="mat-empty" id="coneEmpty" hidden>No Light Cone matches that search.</p>' +
+        '<p class="mat-empty" id="gearEmpty" hidden>No ' + esc(cfg.noun) + ' matches that search.</p>' +
       '</div>' +
-      '<div class="note" style="margin-top:1.4rem"><strong>Where the best-for line comes from.</strong> The names are the characters whose build sheet on this site lists the cone as their main pick or an alternative, plus the cone\'s featured character on the wiki. A cone with no name is a general stat stick — the card says what its path wants instead. Art and passive text come from the Star Rail wiki.</div>';
+      '<div class="note" style="margin-top:1.4rem"><strong>Where the best-for line comes from.</strong> ' + esc(cfg.note) + '</div>';
   }
 
   /* ---------- artifact sets (Genshin) ---------- */
