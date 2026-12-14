@@ -28,7 +28,7 @@
       var h = TABS.slice();
       if (window.GAME_WEAPONS && window.GAME_WEAPONS.hsr) h.splice(2, 0, ["lightcones", "Light cones"]);
       var ci = h.findIndex(function (t) { return t[0] === "lightcones"; });
-      if (window.HSR_PULLS) h.splice(ci > -1 ? ci + 1 : 2, 0, ["pulls", "Pulls"]);
+      if (window.HSR_PULLS) h.splice(ci > -1 ? ci + 1 : 2, 0, ["pulls", "Stellar Jade"]);
       return h;
     }
     if (g.id !== "genshin") return TABS;
@@ -1461,7 +1461,7 @@
       ["Average per update", Math.round(warps / released).toLocaleString(), "Warps per patch"]
     ];
 
-    return '<div class="section-head"><div><h2>Pulls by update</h2>' +
+    return '<div class="section-head"><div><h2>Stellar Jade by update</h2>' +
         "<p>" + esc(data.intro) + "</p></div>" +
         '<span class="count">1.0 → ' + esc(list[list.length - 1].v) + "</span></div>" +
       '<div class="pg-stats">' +
