@@ -31,6 +31,11 @@
       if (window.HSR_PULLS) h.splice(ci > -1 ? ci + 1 : 2, 0, ["pulls", "Stellar Jade"]);
       return h;
     }
+    if (g.id === "zzz") {
+      var z = TABS.slice();
+      if (window.ZZZ_PULLS) z.splice(2, 0, ["pulls", "Polychromes"]);
+      return z;
+    }
     if (g.id !== "genshin") return TABS;
     var out = TABS.slice();
     out.splice(1, 0, ["news", "News"]);
@@ -1431,9 +1436,22 @@
     apply("");
   }
 
-  /* ---------------- pulls (Star Rail) ---------------- */
+  /* ---------------- pulls (Star Rail, Zenless) ---------------- */
+  function pullsData(g) {
+    return g.id === "zzz" ? window.ZZZ_PULLS : window.HSR_PULLS;
+  }
+
   function viewPulls(g) {
-    var data = window.HSR_PULLS;
+    var data = pullsData(g);
+    var lab = data.labels || {
+      total: "Warps",
+      limited: "Limited warps",
+      standard: "Standard passes",
+      totalNote: "Limited warps plus standard passes",
+      limitedNote: "Character and Light Cone banners",
+      standardNote: "Standard banner only",
+      avgNote: "Warps per patch"
+    };
     var list = data.versions;
     var warps = 0, limited = 0, standard = 0, max = 1, released = 0;
     list.forEach(function (v) {
@@ -1450,13 +1468,13 @@
       if (eras.indexOf(e) === -1) eras.push(e);
     });
     var stats = [
-      ["Warps, released updates", Math.round(warps).toLocaleString(), "Limited warps plus standard passes"],
-      ["Limited warps", Math.round(limited).toLocaleString(), "Character and Light Cone banners"],
-      ["Standard passes", Math.round(standard).toLocaleString(), "Standard banner only"],
-      ["Average per update", Math.round(warps / released).toLocaleString(), "Warps per patch"]
+      [lab.total + ", released updates", Math.round(warps).toLocaleString(), lab.totalNote],
+      [lab.limited, Math.round(limited).toLocaleString(), lab.limitedNote],
+      [lab.standard, Math.round(standard).toLocaleString(), lab.standardNote],
+      ["Average per update", Math.round(warps / released).toLocaleString(), lab.avgNote]
     ];
 
-    return '<div class="section-head"><div><h2>Stellar Jade by update</h2>' +
+    return '<div class="section-head"><div><h2>' + esc(data.title || "Stellar Jade by update") + '</h2>' +
         "<p>" + esc(data.intro) + "</p></div>" +
         '<span class="count">1.0 → ' + esc(list[list.length - 1].v) + "</span></div>" +
       '<div class="pg-stats">' +
@@ -1472,11 +1490,11 @@
         list.map(function (v) {
           var h = (v.warps / max) * 100;
           return '<div class="pg-col" data-era="' + v.v.split(".")[0] + '">' +
-            '<button class="pg-bar" type="button" style="--h:' + h.toFixed(1) + '" aria-label="' + esc(v.v + ": " + Math.round(v.warps) + " warps") + '" title="' + esc(v.v + " — " + Math.round(v.warps) + " warps, " + Math.round(v.limited) + " on limited banners") + '"></button>' +
+            '<button class="pg-bar" type="button" style="--h:' + h.toFixed(1) + '" aria-label="' + esc(v.v + ": " + Math.round(v.warps) + " " + lab.total.toLowerCase()) + '" title="' + esc(v.v + " — " + Math.round(v.warps) + " " + lab.total.toLowerCase() + ", " + Math.round(v.limited) + " limited") + '"></button>' +
             '<span class="pg-x">' + esc(v.v) + "</span></div>";
         }).join("") +
       "</div></div>" +
-      '<div class="tablewrap"><table><thead><tr><th>Update</th><th>Limited warps</th><th>Standard passes</th><th>All warps</th><th>Notes</th></tr></thead><tbody id="pgTable">' +
+      '<div class="tablewrap"><table><thead><tr><th>Update</th><th>' + esc(lab.limited) + '</th><th>' + esc(lab.standard) + '</th><th>All ' + esc(lab.total.toLowerCase()) + '</th><th>Notes</th></tr></thead><tbody id="pgTable">' +
         list.map(function (v) {
           return '<tr data-era="' + v.v.split(".")[0] + '"><td><strong>' + esc(v.v) + "</strong>" +
             (v.estimated ? ' <span class="tag upcoming">Estimate</span>' : "") + "</td>" +
@@ -1489,9 +1507,10 @@
         "<br/><br/><strong>Source.</strong> " + esc(data.source) + "</div>";
   }
 
-  function wirePulls() {
+  function wirePulls(g) {
     var chips = document.getElementById("pgEras");
     if (!chips) return;
+    var data = pullsData(g);
     var count = document.getElementById("pgCount");
     var cols = document.querySelectorAll("#pgChart .pg-col");
     var rows = document.querySelectorAll("#pgTable tr");
@@ -1503,7 +1522,7 @@
         if (hit) n++;
       });
       rows.forEach(function (r) { r.hidden = !!era && r.getAttribute("data-era") !== era; });
-      var released = window.HSR_PULLS.versions.filter(function (v) { return !v.estimated; }).length;
+      var released = data.versions.filter(function (v) { return !v.estimated; }).length;
       count.textContent = era ? n + " updates in " + era + ".x" : n + " updates · " + released + " released";
     }
     chips.addEventListener("click", function (e) {

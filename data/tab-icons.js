@@ -19,5 +19,6 @@ window.TAB_ICONS.zzz = {
   "characters": "assets/img/chars/zzz/miyabi.webp",
   "builds": "assets/img/ui/types/zzz/attack.webp",
   "teams": "assets/img/ui/types/zzz/support.webp",
-  "materials": "assets/img/items/zzz-file-item-denny-png.webp"
+  "materials": "assets/img/items/zzz-file-item-denny-png.webp",
+  "pulls": "assets/img/ui/zzz-poly.webp"
 };
