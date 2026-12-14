@@ -75,6 +75,19 @@
     });
   }
   function colorOf(elem) { return COLORS[elem] || "#8b97b5"; }
+  // Small helpers so the checklist and the team builder can keep data on the phone.
+  function lsGet(key, fallback) {
+    try { var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch (e) { return fallback; }
+  }
+  function lsSet(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+  }
+  // Hard pity and the pull currency for the character banner of each game.
+  var PITY = {
+    genshin: { cap: 90, per: 160, currency: "Primogems", ticket: "Intertwined Fates" },
+    hsr: { cap: 90, per: 160, currency: "Stellar Jade", ticket: "Special Passes" },
+    zzz: { cap: 90, per: 160, currency: "Polychrome", ticket: "Encrypted Master Tapes" }
+  };
   function stars(n) { return "★".repeat(n || 0); }
   function gameOf(id) { return GAMES.find(function (g) { return g.id === id; }); }
   function artFor(g, c) {
@@ -271,6 +284,7 @@
   function renderGame(id, tab) {
     var g = gameOf(id);
     if (!g) { location.hash = "#/"; return; }
+    if (!modal.hidden) closeModal(); // a sheet must not stay open when the page changes
     renderNav(id);
     var tabs = tabsFor(g);
     tab = tab || "overview";
@@ -340,6 +354,7 @@
     if (tab === "primogems") wirePrimogems(g);
     if (tab === "lightcones" || tab === "wengines") wireGear(g);
     if (tab === "banners") wireBanners(g);
+    if (tab === "teams") wireTeams(g);
     if (tab === "pulls") wirePulls(g);
     window.scrollTo({ top: 0, behavior: "instant" in window ? "auto" : "auto" });
   }
@@ -788,8 +803,11 @@
         '<div class="dbox"><h4>Talent priority</h4><p>' + esc(c.build.talents) + "</p>" +
           '<h4 style="margin-top:.7rem">' + esc(g.energyLabel) + "</h4><p>" + esc(c.build.energy || "—") + "</p>" +
         "</div>" +
-        '<div class="dbox full" style="grid-column:1/-1"><h4>Materials checklist</h4>' +
-          c.materials.map(function (m) { return '<div class="kv"><span>' + esc(m.k) + '</span><span class="kv-v">' + matIcon(g, c, m) + esc(m.v) + "</span></div>"; }).join("") +
+        '<div class="dbox full" style="grid-column:1/-1"><h4>Materials checklist <span class="checkcount" id="matCount"></span></h4>' +
+          '<p class="small muted" style="margin:0 0 .5rem">Tick what you already have. The ticks stay on this phone.</p>' +
+          c.materials.map(function (m, i) {
+            return '<label class="kv matcheck"><span><input type="checkbox" data-mat="' + i + '" /> ' + esc(m.k) + '</span><span class="kv-v">' + matIcon(g, c, m) + esc(m.v) + "</span></label>";
+          }).join("") +
           (c.matNote ? '<p class="small muted" style="margin:.6rem 0 0">' + esc(c.matNote) + "</p>" : "") +
         "</div>" +
         '<div class="dbox"><h4>Teams</h4>' +
@@ -807,6 +825,37 @@
     document.body.style.setProperty("--gc", g.accent);
     modal.hidden = false;
     document.body.style.overflow = "hidden";
+    wireChecklist(g, c);
+  }
+
+  // Tick boxes on the checklist, saved per character so they survive a reload.
+  function wireChecklist(g, c) {
+    var boxes = [].slice.call(modalBody.querySelectorAll("[data-mat]"));
+    if (!boxes.length) return;
+    var key = "hoyo-mats:" + g.id + ":" + c.id;
+    var saved = lsGet(key, {});
+    var count = document.getElementById("matCount");
+
+    function paint() {
+      var done = 0;
+      boxes.forEach(function (el) {
+        var on = !!saved[el.getAttribute("data-mat")];
+        el.checked = on;
+        if (el.closest("label")) el.closest("label").classList.toggle("done", on);
+        if (on) done++;
+      });
+      if (count) count.textContent = done + " of " + boxes.length + " ready";
+    }
+
+    boxes.forEach(function (el) {
+      el.addEventListener("change", function () {
+        var i = el.getAttribute("data-mat");
+        if (el.checked) saved[i] = 1; else delete saved[i];
+        lsSet(key, saved);
+        paint();
+      });
+    });
+    paint();
   }
 
   function closeModal() {
@@ -832,6 +881,157 @@
       '<div class="note"><strong>Universal rule.</strong> ' + esc(g.universalTip) + "</div>";
   }
 
+  /* ---------------- team builder ---------------- */
+  function teamSize(g) { return g.id === "zzz" ? 3 : 4; }
+  function teamKey(g) { return "hoyo-teams:" + g.id; }
+
+  function viewTeamBuilder(g) {
+    return '<div class="panel teambuilder">' +
+      '<h3 style="margin-top:0">Build your own team</h3>' +
+      '<p class="small muted">Pick up to ' + teamSize(g) + ' characters. The summary shows their elements, roles and the sets they share. Save the team to keep it on this phone.</p>' +
+      '<div class="tb-slots" id="tbSlots"></div>' +
+      '<div class="filters"><input class="search" id="tbSearch" type="search" placeholder="Search a character to add…" aria-label="Search characters for the team" /></div>' +
+      '<div class="tb-roster" id="tbRoster"></div>' +
+      '<p class="tb-sum" id="tbSum"></p>' +
+      '<div class="tb-foot"><button class="btn btn-primary" id="tbSave" type="button">Save team</button><span class="small muted" id="tbNote"></span></div>' +
+      '<div class="tb-saved" id="tbSaved"></div>' +
+    '</div>';
+  }
+
+  function wireTeamBuilder(g) {
+    var slots = document.getElementById("tbSlots");
+    if (!slots) return;
+    var roster = document.getElementById("tbRoster");
+    var search = document.getElementById("tbSearch");
+    var sum = document.getElementById("tbSum");
+    var note = document.getElementById("tbNote");
+    var savedBox = document.getElementById("tbSaved");
+    var max = teamSize(g);
+    var picked = [];
+
+    function byId(id) { return g.characters.find(function (x) { return x.id === id; }) || null; }
+
+    function sharedSets() {
+      var counts = {};
+      picked.forEach(function (id) {
+        var c = byId(id);
+        if (!c) return;
+        ((c.build || {}).sets || []).forEach(function (s) {
+          var name = String(s.name).split(/\s+[—–]\s+/)[0].replace(/\([^)]*\)/g, " ").replace(/\s+/g, " ").trim();
+          if (!name) return;
+          counts[name] = (counts[name] || 0) + 1;
+        });
+      });
+      return Object.keys(counts).filter(function (k) { return counts[k] > 1; });
+    }
+
+    function paintSlots() {
+      var html = "";
+      for (var i = 0; i < max; i++) {
+        var c = byId(picked[i]);
+        html += c
+          ? '<button class="tb-slot filled" type="button" data-remove="' + esc(c.id) + '" style="--ec:' + colorOf(c.element) + '" aria-label="Remove ' + esc(c.name) + '">' +
+              avatar(g, c) + '<span class="tb-slot-info"><span class="tb-slot-name">' + esc(c.name) + "</span>" +
+              '<span class="tb-slot-sub">' + esc(c.element) + " · " + esc(c.role) + "</span></span></button>"
+          : '<span class="tb-slot empty">Slot ' + (i + 1) + "</span>";
+      }
+      slots.innerHTML = html;
+    }
+
+    function paintRoster() {
+      var q = (search.value || "").toLowerCase().trim();
+      if (picked.length >= max) {
+        roster.innerHTML = '<p class="small muted">The team is full. Tap a slot to remove a character.</p>';
+        return;
+      }
+      var list = g.characters.filter(function (c) {
+        if (picked.indexOf(c.id) > -1) return false;
+        return !q || (c.name + " " + c.element + " " + c.role).toLowerCase().indexOf(q) > -1;
+      }).slice(0, 60);
+      roster.innerHTML = list.length
+        ? list.map(function (c) {
+            return '<button class="tb-chip" type="button" data-add="' + esc(c.id) + '" style="--ec:' + colorOf(c.element) + '">' + avatar(g, c) + esc(c.name) + "</button>";
+          }).join("")
+        : '<p class="small muted">No character matches that.</p>';
+    }
+
+    function paintSummary() {
+      if (!picked.length) { sum.innerHTML = ""; return; }
+      var chars = picked.map(byId).filter(Boolean);
+      var els = [], roles = [];
+      chars.forEach(function (c) {
+        if (els.indexOf(c.element) === -1) els.push(c.element);
+        if (roles.indexOf(c.role) === -1) roles.push(c.role);
+      });
+      var shared = sharedSets();
+      sum.innerHTML = '<b>' + chars.length + " of " + max + '</b> picked · ' + esc(els.join(", ")) + " · " + esc(roles.join(", ")) +
+        (shared.length ? "<br/>Shared sets: " + esc(shared.join(", ")) : "");
+    }
+
+    function paintAll() { paintSlots(); paintRoster(); paintSummary(); }
+
+    slots.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-remove]");
+      if (!btn) return;
+      var id = btn.getAttribute("data-remove");
+      picked = picked.filter(function (x) { return x !== id; });
+      paintAll();
+    });
+    roster.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-add]");
+      if (!btn || picked.length >= max) return;
+      picked.push(btn.getAttribute("data-add"));
+      paintAll();
+    });
+    search.addEventListener("input", paintRoster);
+
+    function paintSaved() {
+      var teams = lsGet(teamKey(g), []);
+      savedBox.innerHTML = teams.length
+        ? '<h4 class="tb-h">Saved teams</h4>' + teams.map(function (t, i) {
+            return '<div class="tb-saved-row"><button class="tb-load" type="button" data-load="' + i + '">' + esc(t.members.map(function (id) { var c = byId(id); return c ? c.name : id; }).join(" · ")) + "</button>" +
+              '<button class="tb-del" type="button" data-del="' + i + '" aria-label="Delete this team">✕</button></div>';
+          }).join("")
+        : '<p class="small muted">No saved team yet.</p>';
+    }
+
+    savedBox.addEventListener("click", function (e) {
+      var load = e.target.closest("[data-load]");
+      var del = e.target.closest("[data-del]");
+      var teams = lsGet(teamKey(g), []);
+      if (load) {
+        var t = teams[Number(load.getAttribute("data-load"))];
+        if (t) {
+          picked = t.members.slice(0, max);
+          paintAll();
+          note.textContent = "Team loaded.";
+        }
+      } else if (del) {
+        teams.splice(Number(del.getAttribute("data-del")), 1);
+        lsSet(teamKey(g), teams);
+        paintSaved();
+        note.textContent = "Team removed.";
+      }
+    });
+
+    var saveBtn = document.getElementById("tbSave");
+    if (saveBtn) saveBtn.addEventListener("click", function () {
+      if (!picked.length) { note.textContent = "Pick at least one character first."; return; }
+      var teams = lsGet(teamKey(g), []);
+      var key = picked.join(",");
+      var exists = teams.some(function (t) { return t.members.join(",") === key; });
+      if (!exists) {
+        teams.unshift({ members: picked.slice() });
+        lsSet(teamKey(g), teams.slice(0, 12));
+      }
+      paintSaved();
+      note.textContent = exists ? "That team is already saved." : "Team saved on this phone.";
+    });
+
+    paintAll();
+    paintSaved();
+  }
+
   /* ---------------- teams ---------------- */
   function viewTeams(g) {
     var seen = {};
@@ -845,7 +1045,7 @@
       });
     });
 
-    return '<div class="section-head"><div><h2>Team comps</h2>' +
+    return viewTeamBuilder(g) + '<div class="section-head"><div><h2>Team comps</h2>' +
       "<p>Every comp written on a character sheet, collected here. Each line names a driver and the slots around it — swap the flex slot to match the content.</p></div>" +
       '<span class="count">' + teams.length + " comps</span></div>" +
       '<div class="grid-2">' +
@@ -860,6 +1060,10 @@
           "</div>";
         }).join("") +
       "</div>";
+  }
+
+  function wireTeams(g) {
+    wireTeamBuilder(g);
   }
 
   /* ---------------- materials ---------------- */
@@ -1538,6 +1742,21 @@
       "</button>";
     }).join("");
 
+    // Release order: every character with a version, newest version first.
+    var byVer = {};
+    g.characters.forEach(function (c) {
+      if (!c.version) return;
+      (byVer[c.version] = byVer[c.version] || []).push(c);
+    });
+    var timeline = Object.keys(byVer).sort(function (a, c) { return cmpVersion(c, a); }).map(function (v) {
+      var list = byVer[v].sort(function (a, c) { return ((c.rarity || 0) - (a.rarity || 0)) || a.name.localeCompare(c.name); });
+      return '<div class="tl-row"><span class="tl-ver">' + esc(v) + "</span>" +
+        '<span class="tl-names">' + list.map(function (c) {
+          return '<button class="tl-name" type="button" data-char="' + esc(c.id) + '">' + esc(c.name) + ((c.rarity || 0) >= 5 ? " ★" : "") + "</button>";
+        }).join("") + "</span></div>";
+    }).join("");
+    var P = PITY[g.id] || PITY.genshin;
+
     return '<div class="section-head"><div><h2>Banners</h2>' +
         "<p>Who is featured in the live version and what comes next. Tap a card to open that character's sheet.</p></div>" +
         '<span class="count">' + esc(b.current || g.version) + "</span></div>" +
@@ -1547,8 +1766,23 @@
         (b.next ? '<p style="margin:.4rem 0 0"><strong>Next:</strong> ' + esc(b.next) + "</p>" : "") +
         (b.note ? '<p class="small muted" style="margin:.7rem 0 0">' + esc(b.note) + "</p>" : "") +
       "</div>" +
+      '<div class="panel pity">' +
+        '<h3 class="banner-h" style="margin-top:0">Pity calculator</h3>' +
+        '<p class="small muted" style="margin:0 0 .8rem">A 5★ is guaranteed at ' + P.cap + ' pulls on the character banner. Enter your pity — the pulls since your last 5★ — and what you have saved.</p>' +
+        '<div class="pity-grid">' +
+          '<label>Pity <input class="search pity-in" id="pityNow" type="number" min="0" max="' + (P.cap - 1) + '" value="0" inputmode="numeric" /></label>' +
+          '<label>50/50 <select class="filter" id="pityGuar"><option value="0">Not guaranteed</option><option value="1">Guaranteed</option></select></label>' +
+          '<label>' + esc(P.currency) + ' <input class="search pity-in" id="pityCurrency" type="number" min="0" step="10" value="0" inputmode="numeric" /></label>' +
+          '<label>' + esc(P.ticket) + ' <input class="search pity-in" id="pityTickets" type="number" min="0" value="0" inputmode="numeric" /></label>' +
+        '</div>' +
+        '<p class="pity-out" id="pityOut" aria-live="polite"></p>' +
+        '<p class="small muted" style="margin:.5rem 0 0">One pull is ' + P.per + ' ' + esc(P.currency.toLowerCase()) + '. Soft pity starts near pull 74, so most 5★s come before the hard cap.</p>' +
+      '</div>' +
       '<h3 class="banner-h">Newest 5★</h3>' +
       '<div class="banner-grid">' + cards + "</div>" +
+      '<h3 class="banner-h" style="margin-top:1.6rem">Release order</h3>' +
+      '<p class="small muted" style="margin:0 0 .7rem">Every character with a version, newest first. Tap a name to open it. ★ marks a 5★.</p>' +
+      '<div class="timeline">' + timeline + "</div>" +
       '<div class="note" style="margin-top:1.4rem"><strong>About this tab.</strong> The cards are the newest 5★ units in this codex, marked New or Upcoming on their sheets. Dates come from the version schedules. A banner can change, so check the in-game screen before you spend.</div>';
   }
 
@@ -1561,6 +1795,33 @@
       var c = g.characters.find(function (x) { return x.id === btn.getAttribute("data-char"); });
       if (c) openChar(g, c);
     });
+
+    // Pity calculator: how many pulls the player has, and what the worst case needs.
+    var P = PITY[g.id] || PITY.genshin;
+    var now = document.getElementById("pityNow");
+    var guar = document.getElementById("pityGuar");
+    var cur = document.getElementById("pityCurrency");
+    var tick = document.getElementById("pityTickets");
+    var out = document.getElementById("pityOut");
+    if (!now || !out) return;
+
+    function calc() {
+      var pity = Math.max(0, Math.min(P.cap - 1, Number(now.value) || 0));
+      var guaranteed = guar.value === "1";
+      var pulls = Math.floor((Number(cur.value) || 0) / P.per) + (Number(tick.value) || 0);
+      var worst = (guaranteed ? 0 : P.cap) + (P.cap - pity);
+      var atLeast = P.cap - pity;
+      var msg = "You have <b>" + pulls + " pull" + (pulls === 1 ? "" : "s") + "</b> saved. ";
+      msg += guaranteed
+        ? "A 5★ is guaranteed in at most <b>" + atLeast + "</b> pulls."
+        : "If you lose the 50/50, the worst case is <b>" + worst + "</b> pulls. A win needs " + atLeast + ".";
+      if (pulls >= worst) msg += " <b style=\"color:#74e0b0\">You are covered." + "</b>";
+      else msg += " You are <b>" + (worst - pulls) + "</b> short of the worst case.";
+      out.innerHTML = msg;
+    }
+    [now, cur, tick].forEach(function (el) { el.addEventListener("input", calc); });
+    guar.addEventListener("change", calc);
+    calc();
   }
 
   /* ---------------- site search ---------------- */

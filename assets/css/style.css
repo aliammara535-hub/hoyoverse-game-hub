@@ -734,3 +734,45 @@ body[data-game="genshin"]{cursor:url("../img/ui/genshin-paimon-cursor.png") 20 2
 .sresult span{display:grid;gap:.1rem;min-width:0}
 .sresult b{font-size:.9rem}
 .sresult small{color:var(--muted);font-size:.72rem}
+
+/* ---------- saved checklist ---------- */
+.checkcount{font-size:.72rem;font-weight:600;letter-spacing:.04em;color:var(--accent);margin-inline-start:.4rem}
+.matcheck{cursor:pointer;align-items:flex-start}
+.matcheck input{accent-color:var(--accent);margin-inline-end:.45rem;transform:translateY(2px)}
+.matcheck.done .kv-v{opacity:.55}
+
+/* ---------- pity calculator ---------- */
+.pity{margin-bottom:1.4rem}
+.pity-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7rem}
+.pity-grid label{display:grid;gap:.3rem;font-size:.78rem;color:var(--muted)}
+.pity-in{padding:.5rem .65rem}
+.pity-out{margin:.9rem 0 0;font-size:.92rem;line-height:1.5}
+
+/* ---------- release timeline ---------- */
+.timeline{display:grid;gap:.45rem;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:.9rem 1rem}
+.tl-row{display:flex;gap:.7rem;align-items:baseline}
+.tl-ver{flex:0 0 3.2rem;font-family:"Chakra Petch",sans-serif;font-size:.82rem;color:var(--accent)}
+.tl-names{display:flex;flex-wrap:wrap;gap:.3rem}
+.tl-name{border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:999px;padding:.2rem .55rem;font-size:.74rem;color:#c3cbe2;cursor:pointer}
+.tl-name:hover{border-color:var(--accent);color:var(--text)}
+
+/* ---------- team builder ---------- */
+.teambuilder{margin-bottom:1.6rem}
+.tb-slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem;margin:.9rem 0}
+.tb-slot{display:flex;align-items:center;gap:.55rem;min-height:62px;padding:.5rem .6rem;border-radius:12px;border:1px dashed var(--line-strong);background:rgba(255,255,255,.02);color:var(--muted);font-size:.78rem;text-align:left}
+.tb-slot.filled{border-style:solid;border-color:var(--ec);background:var(--panel);color:var(--text);cursor:pointer}
+.tb-slot-info{display:grid;gap:.05rem;min-width:0}
+.tb-slot-name{font-weight:700;font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-slot-sub{font-size:.7rem;color:var(--muted)}
+.tb-roster{display:flex;flex-wrap:wrap;gap:.4rem;max-height:220px;overflow:auto;margin-top:.2rem}
+.tb-chip{display:inline-flex;align-items:center;gap:.4rem;padding:.25rem .6rem .25rem .3rem;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--text);font-size:.78rem;cursor:pointer}
+.tb-chip:hover{border-color:var(--ec)}
+.tb-chip .char-av,.tb-slot .char-av{width:26px;height:26px;flex:0 0 auto}
+.tb-sum{margin:.9rem 0 .2rem;font-size:.88rem;line-height:1.5}
+.tb-foot{display:flex;align-items:center;gap:.7rem;margin-top:.5rem;flex-wrap:wrap}
+.tb-h{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:1rem 0 .5rem}
+.tb-saved-row{display:flex;gap:.4rem;align-items:center;margin-top:.35rem}
+.tb-load{flex:1;text-align:left;padding:.45rem .65rem;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--text);font-size:.82rem;cursor:pointer}
+.tb-load:hover{border-color:var(--accent)}
+.tb-del{padding:.35rem .55rem;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+.tb-del:hover{color:#ff8f8f;border-color:#ff8f8f}
