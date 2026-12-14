@@ -2,7 +2,7 @@
 // Goal: the site opens when the phone has no connection, and it opens fast after
 // the first visit. The page shell is cached on install. Every other file is cached
 // the first time it is used (images, data files, styles).
-const VERSION = "hoyo-hub-v5";
+const VERSION = "hoyo-hub-v6";
 const SHELL = [
   "/",
   "/index.html",
@@ -16,7 +16,7 @@ const SHELL = [
   "/assets/img/genshin-7-3.webp",
   "/js/app.js",
 ];
-const MAX_ENTRIES = 600;
+const MAX_ENTRIES = 1200;
 
 // Cache the page shell, then every script and style the page loads, so the whole
 // hub works offline after the first visit. Pictures are cached as they are used.

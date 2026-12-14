@@ -6,3 +6,11 @@ window.TAB_ICONS = {
   "mora": "assets/img/ui/genshin-item-mora.webp",
   "paimon": "assets/img/ui/genshin-paimon-icon.webp"
 };
+window.TAB_ICONS.hsr = {
+  "overview": "assets/img/ui/hsr-badge.webp",
+  "characters": "assets/img/chars/hsr/aeon-aha.webp",
+  "builds": "assets/img/ui/types/hsr/destruction.webp",
+  "teams": "assets/img/ui/types/hsr/harmony.webp",
+  "materials": "assets/img/ui/hsr-mats.webp",
+  "pulls": "assets/img/ui/hsr-jade.webp"
+};

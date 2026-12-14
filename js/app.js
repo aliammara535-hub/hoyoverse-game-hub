@@ -24,6 +24,13 @@
   ];
   // Genshin gets a live news tab and an open world map to browse.
   function tabsFor(g) {
+    if (g.id === "hsr") {
+      var h = TABS.slice();
+      if (window.GAME_WEAPONS && window.GAME_WEAPONS.hsr) h.splice(2, 0, ["lightcones", "Light cones"]);
+      var ci = h.findIndex(function (t) { return t[0] === "lightcones"; });
+      if (window.HSR_PULLS) h.splice(ci > -1 ? ci + 1 : 2, 0, ["pulls", "Pulls"]);
+      return h;
+    }
     if (g.id !== "genshin") return TABS;
     var out = TABS.slice();
     out.splice(1, 0, ["news", "News"]);
@@ -218,6 +225,19 @@
   /* ---------------- game page ---------------- */
   // A small example icon for each Genshin tab: the art or item a reader finds inside.
   function tabIcon(g, tab) {
+    if (g.id === "hsr") {
+      var hui = (window.TAB_ICONS && window.TAB_ICONS.hsr) || {};
+      var hsrc = "";
+      if (tab === "overview") hsrc = hui.overview || g.image;
+      else if (tab === "characters") hsrc = hui.characters || "";
+      else if (tab === "builds") hsrc = hui.builds || "";
+      else if (tab === "teams") hsrc = hui.teams || "";
+      else if (tab === "materials") hsrc = hui.materials || "";
+      else if (tab === "lightcones") hsrc = ((window.GAME_WEAPONS || {}).hsr || {}).icon || "";
+      else if (tab === "pulls") hsrc = hui.pulls || "";
+      if (!hsrc) return "";
+      return '<img class="tab-ic" src="' + esc(hsrc) + '" alt="" loading="lazy" onerror="this.remove()" />';
+    }
     if (g.id !== "genshin") return "";
     var icons = (window.GAME_ICONS && window.GAME_ICONS.genshin) || {};
     var art = (window.GAME_IMAGES && window.GAME_IMAGES.genshin) || {};
@@ -283,6 +303,8 @@
     else if (tab === "characters") host.innerHTML = viewCharacters(g);
     else if (tab === "map") host.innerHTML = viewMap(g);
     else if (tab === "primogems") host.innerHTML = viewPrimogems(g);
+    else if (tab === "lightcones") host.innerHTML = viewLightCones(g);
+    else if (tab === "pulls") host.innerHTML = viewPulls(g);
     else if (tab === "builds") host.innerHTML = viewBuilds(g);
     else if (tab === "teams") host.innerHTML = viewTeams(g);
     else if (tab === "weapons") host.innerHTML = viewWeapons(g);
@@ -296,6 +318,8 @@
     if (tab === "characters") wireCharacters(g);
     if (tab === "map") wireMap(g);
     if (tab === "primogems") wirePrimogems(g);
+    if (tab === "lightcones") wireLightCones(g);
+    if (tab === "pulls") wirePulls(g);
     window.scrollTo({ top: 0, behavior: "instant" in window ? "auto" : "auto" });
   }
 
@@ -933,9 +957,10 @@
     return null;
   }
 
-  function openWeapon(g, name) {
+  function openWeapon(g, name, kind) {
     var w = findWeapon(g, name);
     if (!w) return;
+    var noun = kind === "cone" ? "Light Cone" : "weapon";
     var users = (w.best || []).map(function (n) {
       var c = g.characters.find(function (x) { return x.name === n; }) || null;
       var art = c ? artFor(g, c) : {};
@@ -962,8 +987,8 @@
       '<div class="dbox" style="margin-top:.9rem"><h4>Best characters' + (w.best && w.best.length ? ' (' + w.best.length + ')' : '') + '</h4>' +
         (users ? '<div class="wp-users">' + users + '</div>' : '') +
         '<p class="small muted" style="margin:.2rem 0 0">' + esc(w.best && w.best.length
-          ? 'Characters whose build sheet on this site lists this weapon as their main pick or an alternative.'
-          : 'No build sheet on this site lists this weapon yet. ' + w.fit + '.') + '</p>' +
+          ? 'Characters whose build sheet on this site lists this ' + noun + ' as their main pick or an alternative.'
+          : 'No build sheet on this site lists this ' + noun + ' yet. ' + w.fit + '.') + '</p>' +
       '</div>' +
     '</div>';
 
@@ -1022,6 +1047,56 @@
         '<p class="mat-empty" id="weaponEmpty" hidden>No weapon matches that search.</p>' +
       '</div>' +
       '<div class="note" style="margin-top:1.4rem"><strong>Where the best-for line comes from.</strong> The characters are the ones whose build sheet on this site lists the weapon as their main pick or an alternative. When no sheet uses a weapon, the line says what kind of character its secondary stat suits instead. Base ATK is the level 1 value.</div>';
+  }
+
+  /* ---------- Light Cones (Star Rail) ---------- */
+  function wireLightCones(g) {
+    wireCardFilter({ box: 'coneCatalog', chips: 'coneChips', input: 'coneSearch', empty: 'coneEmpty', chipAttr: 'data-cgroup' });
+
+    var box = document.getElementById('coneCatalog');
+    if (!box) return;
+    function open(card) {
+      var name = card && card.getAttribute('data-weapon');
+      if (name) openWeapon(g, name, 'cone');
+    }
+    box.addEventListener('click', function (e) {
+      open(e.target.closest('.wp-card'));
+    });
+    box.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      var card = e.target.closest('.wp-card');
+      if (!card) return;
+      e.preventDefault();
+      open(card);
+    });
+  }
+
+  function viewLightCones(g) {
+    var cat = (window.GAME_WEAPONS && window.GAME_WEAPONS.hsr) || null;
+    if (!cat || !cat.groups || !cat.groups.length) return viewMaterials(g);
+
+    return '<div class="section-head"><div><h2>Light Cones</h2>' +
+        '<p>Every Light Cone in the game, sorted by the path that can wear it, with its passive and the characters it suits. Click a cone to open its best characters. ' + cat.total + ' cones.</p></div>' +
+        '<span class="count">' + cat.total + ' cones</span></div>' +
+      '<div class="filters" id="coneChips">' +
+        '<button class="chip active" type="button" data-cgroup="all">All <b>' + cat.total + '</b></button>' +
+        cat.groups.map(function (gr) {
+          return '<button class="chip" type="button" data-cgroup="' + esc(gr.id) + '">' + esc(gr.name) + ' <b>' + gr.items.length + '</b></button>';
+        }).join('') +
+      '</div>' +
+      '<div class="filters"><input class="search" id="coneSearch" type="search" placeholder="Search a cone, a path or a character…" aria-label="Search Light Cones" /></div>' +
+      '<div class="mat-catalog" id="coneCatalog">' +
+        cat.groups.map(function (gr) {
+          if (!gr.items.length) return '';
+          return '<section class="mat-group" data-group="' + esc(gr.id) + '">' +
+            '<div class="mat-group-head"><h3>' + esc(gr.name) + ' <span class="count">' + gr.items.length + '</span></h3>' +
+              '<p class="small muted">' + esc(gr.blurb) + '</p></div>' +
+            '<div class="mat-grid">' + gr.items.map(function (w) { return weaponCard(w, gr.id); }).join('') + '</div>' +
+          '</section>';
+        }).join('') +
+        '<p class="mat-empty" id="coneEmpty" hidden>No Light Cone matches that search.</p>' +
+      '</div>' +
+      '<div class="note" style="margin-top:1.4rem"><strong>Where the best-for line comes from.</strong> The names are the characters whose build sheet on this site lists the cone as their main pick or an alternative, plus the cone\'s featured character on the wiki. A cone with no name is a general stat stick — the card says what its path wants instead. Art and passive text come from the Star Rail wiki.</div>';
   }
 
   /* ---------- artifact sets (Genshin) ---------- */
@@ -1351,6 +1426,90 @@
       });
       rows.forEach(function (r) { r.hidden = !!era && r.getAttribute("data-era") !== era; });
       count.textContent = era ? n + " updates in " + era + ".x" : n + " updates · " + (window.GENSHIN_PRIMOGEMS.versions.length - 1) + " released";
+    }
+    chips.addEventListener("click", function (e) {
+      var chip = e.target.closest("[data-era]");
+      if (!chip) return;
+      chips.querySelectorAll("[data-era]").forEach(function (b) { b.classList.toggle("active", b === chip); });
+      apply(chip.getAttribute("data-era"));
+    });
+    apply("");
+  }
+
+  /* ---------------- pulls (Star Rail) ---------------- */
+  function viewPulls(g) {
+    var data = window.HSR_PULLS;
+    var list = data.versions;
+    var warps = 0, limited = 0, standard = 0, max = 1, released = 0;
+    list.forEach(function (v) {
+      if (v.warps > max) max = v.warps;
+      if (v.estimated) return;
+      warps += v.warps;
+      limited += v.limited;
+      standard += v.standard;
+      released++;
+    });
+    var eras = [];
+    list.forEach(function (v) {
+      var e = v.v.split(".")[0];
+      if (eras.indexOf(e) === -1) eras.push(e);
+    });
+    var stats = [
+      ["Warps, released updates", Math.round(warps).toLocaleString(), "Limited warps plus standard passes"],
+      ["Limited warps", Math.round(limited).toLocaleString(), "Character and Light Cone banners"],
+      ["Standard passes", Math.round(standard).toLocaleString(), "Standard banner only"],
+      ["Average per update", Math.round(warps / released).toLocaleString(), "Warps per patch"]
+    ];
+
+    return '<div class="section-head"><div><h2>Pulls by update</h2>' +
+        "<p>" + esc(data.intro) + "</p></div>" +
+        '<span class="count">1.0 → ' + esc(list[list.length - 1].v) + "</span></div>" +
+      '<div class="pg-stats">' +
+        stats.map(function (s) {
+          return '<div class="pg-stat"><b>' + esc(s[1]) + "</b><span>" + esc(s[0]) + "</span><p>" + esc(s[2]) + "</p></div>";
+        }).join("") +
+      "</div>" +
+      '<div class="filters" id="pgEras"><button class="chip active" type="button" data-era="">All updates</button>' +
+        eras.map(function (e) { return '<button class="chip" type="button" data-era="' + e + '">' + e + ".x</button>"; }).join('') +
+        '<span class="count" id="pgCount" style="margin-inline-start:auto"></span>' +
+      "</div>" +
+      '<div class="pg-chart" id="pgChart"><div class="pg-bars">' +
+        list.map(function (v) {
+          var h = (v.warps / max) * 100;
+          return '<div class="pg-col" data-era="' + v.v.split(".")[0] + '">' +
+            '<button class="pg-bar" type="button" style="--h:' + h.toFixed(1) + '" aria-label="' + esc(v.v + ": " + Math.round(v.warps) + " warps") + '" title="' + esc(v.v + " — " + Math.round(v.warps) + " warps, " + Math.round(v.limited) + " on limited banners") + '"></button>' +
+            '<span class="pg-x">' + esc(v.v) + "</span></div>";
+        }).join("") +
+      "</div></div>" +
+      '<div class="tablewrap"><table><thead><tr><th>Update</th><th>Limited warps</th><th>Standard passes</th><th>All warps</th><th>Notes</th></tr></thead><tbody id="pgTable">' +
+        list.map(function (v) {
+          return '<tr data-era="' + v.v.split(".")[0] + '"><td><strong>' + esc(v.v) + "</strong>" +
+            (v.estimated ? ' <span class="tag upcoming">Estimate</span>' : "") + "</td>" +
+            "<td>" + Math.round(v.limited).toLocaleString() + "</td><td>" + Math.round(v.standard).toLocaleString() + "</td>" +
+            "<td>" + Math.round(v.warps).toLocaleString() + "</td>" +
+            '<td class="muted">' + esc(v.note) + "</td></tr>";
+        }).join("") +
+      "</tbody></table></div>" +
+      '<div class="note" style="margin-top:1.2rem"><strong>How to read this.</strong> ' + esc(data.method) + " " + esc(data.caveat) +
+        "<br/><br/><strong>Source.</strong> " + esc(data.source) + "</div>";
+  }
+
+  function wirePulls() {
+    var chips = document.getElementById("pgEras");
+    if (!chips) return;
+    var count = document.getElementById("pgCount");
+    var cols = document.querySelectorAll("#pgChart .pg-col");
+    var rows = document.querySelectorAll("#pgTable tr");
+    function apply(era) {
+      var n = 0;
+      cols.forEach(function (c) {
+        var hit = !era || c.getAttribute("data-era") === era;
+        c.hidden = !hit;
+        if (hit) n++;
+      });
+      rows.forEach(function (r) { r.hidden = !!era && r.getAttribute("data-era") !== era; });
+      var released = window.HSR_PULLS.versions.filter(function (v) { return !v.estimated; }).length;
+      count.textContent = era ? n + " updates in " + era + ".x" : n + " updates · " + released + " released";
     }
     chips.addEventListener("click", function (e) {
       var chip = e.target.closest("[data-era]");
