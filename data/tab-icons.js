@@ -14,3 +14,10 @@ window.TAB_ICONS.hsr = {
   "materials": "assets/img/ui/hsr-mats.webp",
   "pulls": "assets/img/ui/hsr-jade.webp"
 };
+window.TAB_ICONS.zzz = {
+  "overview": "assets/img/ui/zzz-badge.webp",
+  "characters": "assets/img/chars/zzz/miyabi.webp",
+  "builds": "assets/img/ui/types/zzz/attack.webp",
+  "teams": "assets/img/ui/types/zzz/support.webp",
+  "materials": "assets/img/items/zzz-file-item-denny-png.webp"
+};

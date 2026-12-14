@@ -225,16 +225,11 @@
   /* ---------------- game page ---------------- */
   // A small example icon for each Genshin tab: the art or item a reader finds inside.
   function tabIcon(g, tab) {
-    if (g.id === "hsr") {
-      var hui = (window.TAB_ICONS && window.TAB_ICONS.hsr) || {};
-      var hsrc = "";
-      if (tab === "overview") hsrc = hui.overview || g.image;
-      else if (tab === "characters") hsrc = hui.characters || "";
-      else if (tab === "builds") hsrc = hui.builds || "";
-      else if (tab === "teams") hsrc = hui.teams || "";
-      else if (tab === "materials") hsrc = hui.materials || "";
-      else if (tab === "lightcones") hsrc = ((window.GAME_WEAPONS || {}).hsr || {}).icon || "";
-      else if (tab === "pulls") hsrc = hui.pulls || "";
+    if (g.id === "hsr" || g.id === "zzz") {
+      var hui = (window.TAB_ICONS && window.TAB_ICONS[g.id]) || {};
+      var hsrc = hui[tab] || "";
+      if (!hsrc && tab === "overview") hsrc = g.image;
+      if (!hsrc && tab === "lightcones") hsrc = ((window.GAME_WEAPONS || {}).hsr || {}).icon || "";
       if (!hsrc) return "";
       return '<img class="tab-ic" src="' + esc(hsrc) + '" alt="" loading="lazy" onerror="this.remove()" />';
     }
