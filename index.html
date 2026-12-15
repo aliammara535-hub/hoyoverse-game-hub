@@ -16,7 +16,7 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="Hoyo Hub" />
-<link rel="stylesheet" href="assets/css/style.css?v=11" />
+<link rel="stylesheet" href="assets/css/style.css?v=12" />
 </head>
 <body>
 <div class="bg-grid" aria-hidden="true"></div>
@@ -35,7 +35,14 @@
 </header>
 <div id="google_translate_element" hidden></div>
 
-<main id="app" tabindex="-1"></main>
+<main id="app" tabindex="-1">
+  <div class="boot" aria-hidden="true">
+    <div class="wrap">
+      <div class="boot-hero"></div>
+      <div class="boot-row"><div class="boot-card"></div><div class="boot-card"></div><div class="boot-card"></div></div>
+    </div>
+  </div>
+</main>
 
 <footer class="sitefoot">
   <div class="foot-inner">
@@ -78,7 +85,7 @@
 <script src="data/zzz-discs.js"></script>
 <script src="data/zzz-pulls.js"></script>
 <script src="data/banners.js"></script>
-<script src="js/app.js?v=15"></script>
+<script src="js/app.js?v=16"></script>
 <script>
 function googleTranslateElementInit(){
   if(window.google && google.translate){

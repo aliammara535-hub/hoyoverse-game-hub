@@ -3,7 +3,7 @@ window.GAME_GENSHIN = {
   id: "genshin",
   name: "Genshin Impact",
   short: "Genshin",
-  accent: "#4fd1c5",
+  accent: "#e3c07b",
   image: "assets/img/genshin-7-3.webp",
   genre: "Open-world action RPG",
   tagline: "Seven elements, one open world, and a reaction system that decides every build.",

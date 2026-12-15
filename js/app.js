@@ -82,6 +82,31 @@
   function lsSet(key, value) {
     try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
   }
+  // The last three characters opened in a game, newest first.
+  function rememberRecent(g, c) {
+    var key = "hoyo-recent:" + g.id;
+    var list = lsGet(key, []).filter(function (id) { return id !== c.id; });
+    list.unshift(c.id);
+    lsSet(key, list.slice(0, 3));
+  }
+  function recentSection() {
+    var rows = [];
+    GAMES.forEach(function (g) {
+      lsGet("hoyo-recent:" + g.id, []).forEach(function (id) {
+        var c = g.characters.find(function (x) { return x.id === id; });
+        if (c) rows.push({ g: g, c: c });
+      });
+    });
+    if (!rows.length) return "";
+    return '<section class="section recent"><div class="wrap">' +
+      '<div class="section-head"><div><h2>Recently viewed</h2><p>The last characters you opened, newest first.</p></div></div>' +
+      '<div class="recent-row">' + rows.slice(0, 6).map(function (r) {
+        return '<button class="recent-card" type="button" data-recent="' + esc(r.g.id) + "|" + esc(r.c.id) + '" style="--ec:' + colorOf(r.c.element) + '">' +
+          avatar(r.g, r.c) +
+          '<span class="recent-info"><span class="recent-name">' + esc(r.c.name) + "</span>" +
+          '<span class="recent-sub">' + esc(r.g.name) + " · " + esc(r.c.element) + "</span></span></button>";
+      }).join("") + "</div></div></section>";
+  }
   // Hard pity and the pull currency for the character banner of each game.
   var PITY = {
     genshin: { cap: 90, per: 160, currency: "Primogems", ticket: "Intertwined Fates" },
@@ -218,6 +243,8 @@
         "</div>" +
       "</div></section>" +
 
+      recentSection() +
+
       '<section class="section"><div class="wrap">' +
         '<div class="section-head"><div><h2>How to use the hub</h2>' +
         "<p>Everything is organised the same way across the three games, so you only have to learn the layout once.</p></div></div>" +
@@ -239,6 +266,15 @@
     app.innerHTML = html;
     document.body.style.removeProperty("--gc");
     document.body.removeAttribute("data-game");
+
+    var recent = document.querySelector(".recent-row");
+    if (recent) recent.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-recent]");
+      if (!btn) return;
+      var parts = btn.getAttribute("data-recent").split("|");
+      pendingOpen = { game: parts[0], kind: "char", id: parts[1] };
+      location.hash = "#/" + parts[0] + "/characters";
+    });
   }
 
   function infoCard(title, text) {
@@ -291,7 +327,7 @@
     if (!tabs.some(function (t) { return t[0] === tab; })) tab = "overview";
 
     var html =
-      '<article style="--gc:' + g.accent + '">' +
+      '<article style="--gc:' + g.accent + ";--accent:" + g.accent + '">' +
         '<header class="game-hero">' +
           '<img class="game-hero-img" src="' + g.image + '" alt="" />' +
           '<div class="wrap game-hero-inner">' +
@@ -317,6 +353,11 @@
     app.innerHTML = html;
     document.body.style.setProperty("--gc", g.accent);
     document.body.setAttribute("data-game", g.id);
+
+    // On a phone the tabs are one row: keep the open tab in view.
+    var tabRow = document.querySelector(".tabs");
+    var activeTab = tabRow && tabRow.querySelector(".tab.active");
+    if (tabRow && activeTab) tabRow.scrollLeft = Math.max(0, activeTab.offsetLeft - 24);
 
     var host = document.getElementById("tabContent");
     if (tab === "overview") {
@@ -712,7 +753,11 @@
 
   function charCard(g, c) {
     var col = colorOf(c.element);
-    return '<button class="char-card" data-char="' + esc(c.id) + '" style="--ec:' + col + '">' +
+    var elIcon = (window.ELEMENT_ICONS || {})[c.element] || "";
+    return '<button class="char-card r' + (c.rarity || 4) + '" data-char="' + esc(c.id) + '" style="--ec:' + col + '">' +
+      '<span class="char-el" aria-hidden="true">' +
+        (elIcon ? '<img src="' + esc(elIcon) + '" alt="" loading="lazy" onerror="this.remove()" />' : esc((c.element || "?")[0])) +
+      "</span>" +
       '<span class="char-top">' +
         avatar(g, c) +
         "<span>" +
@@ -777,6 +822,15 @@
   function openChar(g, c) {
     var col = colorOf(c.element);
     var html =
+      '<div class="sheet-bar">' +
+        '<span class="sheet-bar-name">' + esc(c.name) + "</span>" +
+        '<span class="sheet-jumps">' +
+          '<button class="sheet-jump" type="button" data-jump="sheet-gear">Gear</button>' +
+          '<button class="sheet-jump" type="button" data-jump="sheet-stats">Stats</button>' +
+          '<button class="sheet-jump" type="button" data-jump="sheet-mats">Materials</button>' +
+          '<button class="sheet-jump" type="button" data-jump="sheet-teams">Teams</button>' +
+        "</span>" +
+      "</div>" +
       '<div class="mh" style="--ec:' + col + '">' +
         portrait(g, c) +
         '<div class="mh-info">' +
@@ -793,24 +847,24 @@
       '<p class="muted" style="font-size:.94rem">' + esc(c.blurb) + "</p>" +
 
       '<div class="detail-grid">' +
-        '<div class="dbox"><h4>Best ' + esc(g.gearLabel) + '</h4><p class="withicon">' + itemIcon(g, c.build.best, "iicon big") + "<strong>" + esc(c.build.best) + "</strong></p><p class=\"small muted\">" + esc(c.build.bestNote) + "</p>" +
+        '<div class="dbox" id="sheet-gear"><h4>Best ' + esc(g.gearLabel) + '</h4><p class="withicon">' + itemIcon(g, c.build.best, "iicon big") + "<strong>" + esc(c.build.best) + "</strong></p><p class=\"small muted\">" + esc(c.build.bestNote) + "</p>" +
           (c.build.alts && c.build.alts.length ? '<h4 style="margin-top:.7rem">Alternatives</h4><ul>' + c.build.alts.map(function (a) { return "<li>" + itemIcon(g, a, "iicon sm") + esc(a) + "</li>"; }).join("") + "</ul>" : "") +
         "</div>" +
         '<div class="dbox"><h4>Best ' + esc(g.setLabel) + "</h4><ul>" + c.build.sets.map(function (s) { return "<li>" + itemIcon(g, s.name, "iicon sm") + "<strong>" + esc(s.name) + "</strong> — " + esc(s.note) + "</li>"; }).join("") + "</ul></div>" +
-        '<div class="dbox"><h4>Main stats</h4><ul>' + c.build.main.map(function (m) { return "<li>" + esc(m) + "</li>"; }).join("") + "</ul>" +
+        '<div class="dbox" id="sheet-stats"><h4>Main stats</h4><ul>' + c.build.main.map(function (m) { return "<li>" + esc(m) + "</li>"; }).join("") + "</ul>" +
           '<h4 style="margin-top:.7rem">Substat priority</h4><p>' + esc(c.build.sub) + "</p>" +
         "</div>" +
         '<div class="dbox"><h4>Talent priority</h4><p>' + esc(c.build.talents) + "</p>" +
           '<h4 style="margin-top:.7rem">' + esc(g.energyLabel) + "</h4><p>" + esc(c.build.energy || "—") + "</p>" +
         "</div>" +
-        '<div class="dbox full" style="grid-column:1/-1"><h4>Materials checklist <span class="checkcount" id="matCount"></span></h4>' +
+        '<div class="dbox full" id="sheet-mats" style="grid-column:1/-1"><h4>Materials checklist <span class="checkcount" id="matCount"></span></h4>' +
           '<p class="small muted" style="margin:0 0 .5rem">Tick what you already have. The ticks stay on this phone.</p>' +
           c.materials.map(function (m, i) {
             return '<label class="kv matcheck"><span><input type="checkbox" data-mat="' + i + '" /> ' + esc(m.k) + '</span><span class="kv-v">' + matIcon(g, c, m) + esc(m.v) + "</span></label>";
           }).join("") +
           (c.matNote ? '<p class="small muted" style="margin:.6rem 0 0">' + esc(c.matNote) + "</p>" : "") +
         "</div>" +
-        '<div class="dbox"><h4>Teams</h4>' +
+        '<div class="dbox" id="sheet-teams"><h4>Teams</h4>' +
           c.teams.map(function (t) {
             return '<div class="teamline"><b>' + esc(t.name) + "</b><span>" + esc(t.members.join(" · ")) + "</span>" +
               (t.note ? '<span class="small muted"> — ' + esc(t.note) + "</span>" : "") + "</div>";
@@ -823,9 +877,18 @@
 
     modalBody.innerHTML = html;
     document.body.style.setProperty("--gc", g.accent);
+    document.body.style.setProperty("--accent", g.accent);
     modal.hidden = false;
     document.body.style.overflow = "hidden";
     wireChecklist(g, c);
+    rememberRecent(g, c);
+
+    [].forEach.call(modalBody.querySelectorAll("[data-jump]"), function (btn) {
+      btn.addEventListener("click", function () {
+        var target = document.getElementById(btn.getAttribute("data-jump"));
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
   }
 
   // Tick boxes on the checklist, saved per character so they survive a reload.
@@ -861,6 +924,7 @@
   function closeModal() {
     modal.hidden = true;
     document.body.style.overflow = "";
+    document.body.style.removeProperty("--accent");
   }
 
   /* ---------------- build guides ---------------- */

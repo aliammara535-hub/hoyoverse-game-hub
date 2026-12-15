@@ -276,7 +276,7 @@ select.filter:focus{border-color:var(--gc,var(--accent))}
   border:1px solid var(--line-strong);border-radius:20px;box-shadow:var(--shadow);
   padding:clamp(1.1rem,3vw,2rem);
 }
-.modal-close{position:absolute;top:.8rem;right:.8rem;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.07);display:grid;place-items:center;z-index:3}
+.modal-close{position:absolute;top:.8rem;right:.8rem;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.07);display:grid;place-items:center;z-index:9}
 .modal-close:hover{background:rgba(255,255,255,.15)}
 .modal-panel::-webkit-scrollbar{width:10px}
 .modal-panel::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:10px}
@@ -776,3 +776,47 @@ body[data-game="genshin"]{cursor:url("../img/ui/genshin-paimon-cursor.png") 20 2
 .tb-load:hover{border-color:var(--accent)}
 .tb-del{padding:.35rem .55rem;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
 .tb-del:hover{color:#ff8f8f;border-color:#ff8f8f}
+
+/* ---------- design pass: cards, tabs, sheet bar, recent, boot ---------- */
+/* rarity ring and element badge on character cards */
+.char-card .char-av{width:56px;height:56px}
+.char-card.r5 .char-av{border-color:#e3c07b;box-shadow:0 0 0 2px rgba(227,192,123,.22),0 0 22px -8px #e3c07b}
+.char-card.r4 .char-av{border-color:#a78bfa}
+.char-el{position:absolute;top:.55rem;right:.6rem;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:.68rem;font-weight:700;color:#08101a;background:var(--ec,var(--accent));box-shadow:0 0 14px -4px var(--ec,var(--accent))}
+.char-el img{width:16px;height:16px;object-fit:contain}
+
+/* one swipeable tab row on a phone */
+@media(max-width:760px){
+  .tabs{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto}
+}
+
+/* sticky bar at the top of a character sheet */
+.sheet-bar{position:sticky;top:-1px;z-index:6;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;
+  margin:-.4rem 0 .9rem;padding:.5rem 2.6rem .5rem .2rem;background:rgba(13,18,32,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.sheet-bar-name{font-family:"Chakra Petch",sans-serif;font-weight:700;font-size:.95rem;color:var(--gc,var(--accent))}
+.sheet-jumps{display:flex;gap:.3rem;margin-inline-start:auto;flex-wrap:wrap}
+.sheet-jump{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;padding:.25rem .55rem;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.sheet-jump:hover{color:var(--text);border-color:var(--gc,var(--accent))}
+#sheet-gear,#sheet-stats,#sheet-mats,#sheet-teams{scroll-margin-top:3.4rem}
+
+/* recently viewed row on the home page */
+.recent-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.7rem}
+.recent-card{display:flex;align-items:center;gap:.6rem;text-align:left;padding:.6rem .7rem;border-radius:12px;border:1px solid var(--line);background:var(--panel);transition:.18s}
+.recent-card:hover{transform:translateY(-2px);border-color:var(--ec,var(--accent))}
+.recent-info{display:grid;min-width:0}
+.recent-name{font-weight:700;font-size:.9rem}
+.recent-sub{font-size:.72rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* loading skeleton, replaced as soon as the app renders */
+.boot{padding:clamp(1.4rem,4vw,2.6rem) 0}
+.boot-hero,.boot-card{background:linear-gradient(100deg,rgba(255,255,255,.04),rgba(255,255,255,.1),rgba(255,255,255,.04));background-size:200% 100%;animation:bootshimmer 1.5s linear infinite}
+.boot-hero{height:min(46vh,340px);border-radius:20px;border:1px solid var(--line)}
+.boot-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.9rem;margin-top:1.2rem}
+.boot-card{height:124px;border-radius:14px;border:1px solid var(--line)}
+@keyframes bootshimmer{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.boot-hero,.boot-card{animation:none}}
+/* name and element stack on the card, not run together */
+.char-name{display:block}
+.char-sub{display:block;margin-top:.1rem}
