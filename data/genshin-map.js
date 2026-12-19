@@ -3,7 +3,7 @@
    `mobs` lists the enemy camps behind each region's common drops. */
 window.GAME_MAP = {
   image: "assets/img/map/teyvat.webp",
-  caption: "The full in-game map of Teyvat, current for 7.2 “Hour of Ruin”. Pick a region to zoom in, then use the layers to show domains, bosses, level-up materials or monster camps.",
+  caption: "The full in-game map of Teyvat, current for 7.3 “The World She Loves”. Pick a region to zoom in, then use the layers to show domains, bosses, level-up materials or monster camps.",
   note: "Pins mark the area, not the exact spawn point — zoom a region, read the note on each pin, then follow it in-game. Map art belongs to HoYoverse.",
   regions: [
     {
@@ -292,7 +292,7 @@ window.GAME_MAP = {
       ],
       weekly: [
         { n: "Exalted Master of the Heretical Path", w: "6.6 trounce domain", drop: "Counterfeit Resin" },
-        { n: "7.3 trounce domain boss", w: "Name withheld as a story spoiler", drop: "Talent material not revealed" }
+        { n: "7.3 trounce domain boss", w: "Added in 7.3 with the finale quest", drop: "Talent material for the 7.3 characters" }
       ],
       mobs: [
         { n: "Fatui line troops", w: "Palace roads and mainland checkpoints", drop: "Chimeric Core series" },

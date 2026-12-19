@@ -3,9 +3,9 @@
    and warp trackers, and HoYoverse announcements. Fan reference only. */
 window.GAME_BANNERS = {
   genshin: {
-    current: "7.2",
-    window: "7.2 is the live version. 7.2 ends when 7.3 starts.",
-    next: "7.3 starts on 16 December 2026.",
+    current: "7.3",
+    window: "7.3 'The World She Loves' is the live version. It started on 16 December 2026 and runs about 42 days. Phase I has Anastasya and Danica until 5 January 2027.",
+    next: "Phase II reruns Nicole and Varka after 5 January 2027. 7.4 starts when 7.3 ends (expected late January 2027).",
     note: "Banner order and end dates can change. Check the in-game Wish screen before you spend."
   },
   hsr: {

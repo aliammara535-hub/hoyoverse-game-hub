@@ -2322,30 +2322,114 @@
     }
   }
 
-  /* ---------------- language (Google Translate) ---------------- */
-  // The Google Website Translator reads its choice from the `googtrans` cookie when the
-  // page loads, so switching language writes the cookie and reloads. Everything the SPA
-  // renders afterwards (characters, map, modals) gets translated as it is inserted.
+  /* ---------------- language (Arabic labels) ---------------- */
+  // Arabic mode uses our own label list (data/ar.js) instead of a machine translator, so
+  // category names use the words Arabic players use in-game. Every text piece the SPA
+  // renders gets a lookup as it is inserted; guide paragraphs stay in English.
   var LANG_KEY = "hoyo-lang";
+  var AR = window.AR_UI || null;
+  var AR_PAT = window.AR_PATTERNS || [];
 
-  function cookieLang() {
-    var m = document.cookie.match(/(?:^|;\s*)googtrans=([^;]*)/);
-    if (!m) return null;
-    var v = decodeURIComponent(m[1]).replace(/\s/g, "");
-    if (/\/ar$/.test(v)) return "ar";
-    if (/\/en$/.test(v)) return "en";
-    return null;
-  }
   function savedLang() {
     var stored = null;
     try { stored = localStorage.getItem(LANG_KEY); } catch (e) {}
-    return stored === "ar" || stored === "en" ? stored : (cookieLang() || "en");
+    return stored === "ar" ? "ar" : "en";
   }
-  function setLangCookie(lang) {
-    var value = "googtrans=/en/" + lang + ";path=/";
-    document.cookie = value;
-    document.cookie = value + ";domain=" + location.hostname;
+
+  function arLookup(raw) {
+    if (!AR) return null;
+    var t = raw.replace(/\s+/g, " ").trim();
+    if (!t) return null;
+    if (Object.prototype.hasOwnProperty.call(AR, t)) return AR[t];
+    for (var i = 0; i < AR_PAT.length; i++) {
+      if (AR_PAT[i][0].test(t)) return t.replace(AR_PAT[i][0], AR_PAT[i][1]);
+    }
+    // Compound labels such as "Anemo · Support / Healer": translate each part.
+    if (/ · | \/ |, /.test(t)) {
+      var changed = false;
+      var parts = t.split(/( · | \/ |, )/).map(function (p) {
+        if (/^[ ·/,]+$/.test(p)) return p;
+        var one = arLookup(p);
+        if (one != null) { changed = true; return one; }
+        return p;
+      });
+      if (changed) return parts.join("");
+    }
+    return null;
   }
+
+  function arText(node) {
+    var raw = node.nodeValue;
+    var ar = arLookup(raw);
+    if (ar == null) return;
+    var lead = raw.match(/^\s*/)[0];
+    var tail = raw.match(/\s*$/)[0];
+    node.nodeValue = lead + ar + tail;
+  }
+
+  function arAttrs(el) {
+    ["placeholder", "aria-label", "title"].forEach(function (name) {
+      var v = el.getAttribute(name);
+      if (!v) return;
+      var ar = arLookup(v);
+      if (ar != null) el.setAttribute(name, ar);
+    });
+  }
+
+  function translateTree(root) {
+    if (!AR || !root) return;
+    if (root.nodeType === 3) {
+      if (root.parentElement) arText(root);
+      return;
+    }
+    if (root.nodeType !== 1 && root.nodeType !== 9) return;
+    if (root.nodeType === 1) {
+      if (root.closest("script,style,.notranslate")) return;
+      arAttrs(root);
+    }
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var n;
+    while ((n = w.nextNode())) {
+      var p = n.parentElement;
+      if (!p || p.closest("script,style,.notranslate")) continue;
+      arText(n);
+    }
+    if (root.querySelectorAll) {
+      var els = root.querySelectorAll("[placeholder],[aria-label],[title]");
+      for (var i = 0; i < els.length; i++) {
+        if (!els[i].closest(".notranslate")) arAttrs(els[i]);
+      }
+      // English guide text keeps its own left-to-right direction inside the RTL page.
+      var prose = root.querySelectorAll("p, li, .char-desc");
+      for (var j = 0; j < prose.length; j++) {
+        if (!prose[j].hasAttribute("dir")) prose[j].setAttribute("dir", "auto");
+      }
+    }
+  }
+
+  function watchArabic() {
+    if (!AR) return;
+    translateTree(document.body);
+    if (!window.MutationObserver) return;
+    var busy = false;
+    var mo = new MutationObserver(function (muts) {
+      if (busy) return;
+      busy = true;
+      muts.forEach(function (m) {
+        if (m.type === "characterData") {
+          if (m.target.parentElement) translateTree(m.target.parentElement);
+          return;
+        }
+        m.addedNodes.forEach(function (n) {
+          if (n.nodeType === 3) { if (n.parentElement) translateTree(n.parentElement); }
+          else translateTree(n);
+        });
+      });
+      busy = false;
+    });
+    mo.observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+
   function applyLangState(lang) {
     var isAr = lang === "ar";
     document.documentElement.lang = isAr ? "ar" : "en";
@@ -2365,7 +2449,6 @@
     langBtn.addEventListener("click", function () {
       var next = savedLang() === "ar" ? "en" : "ar";
       try { localStorage.setItem(LANG_KEY, next); } catch (e) {}
-      setLangCookie(next);
       location.reload();
     });
   }
@@ -2398,11 +2481,11 @@
     this.setAttribute("aria-expanded", String(open));
   });
 
-  // Restore the chosen language: keep the translate cookie in sync with it, then paint
-  // the Arabic/RTL state before the first render so there is no flash of LTR layout.
+  // Restore the chosen language and paint the Arabic/RTL state before the first render so
+  // there is no flash of LTR layout.
   var bootLang = savedLang();
   applyLangState(bootLang);
-  setLangCookie(bootLang);
+  if (bootLang === "ar") watchArabic();
 
   /* ---------------- install as an app (PWA) ---------------- */
   // Android (Chrome) and desktop browsers fire `beforeinstallprompt`: we keep the event

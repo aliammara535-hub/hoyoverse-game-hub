@@ -337,8 +337,8 @@
       tips: ["His buff uses flat ATK, so ATK% on every slot is the build.", "C2 is the constellation that makes him a real team buffer.", "He needs Stellar-Conduct on the field for his own damage line."]
     },
     {
-      id: "anastasya", name: "Anastasya", rarity: 5, element: "Cryo", weapon: "Bow", region: "Snezhnaya", ver: "7.3", role: "Main DPS", status: "upcoming",
-      blurb: "The Tsaritsa, arriving in 7.3 with two combat stances. A Cryo bow that can carry on field or buff Stellar damage from off field.",
+      id: "anastasya", name: "Anastasya", rarity: 5, element: "Cryo", weapon: "Bow", region: "Snezhnaya", ver: "7.3", role: "Main DPS", status: "new",
+      blurb: "The Tsaritsa, playable since 7.3, with two combat stances. A Cryo bow that can carry on field or buff Stellar damage from off field.",
       w: "Silverdawn", wn: "Announced signature bow for her damage stance.",
       alts: ["Breezeborne Refrain — rated higher than the signature for support teams at R5", "Amos' Bow — charged-shot damage"],
       sets: [
@@ -349,16 +349,16 @@
       sub: "CRIT > ATK% > Energy Recharge",
       tal: "On field: Normal Attack > Elemental Skill > Elemental Burst. Support: Burst first.",
       er: "100–140% in the on-field stance, 130–180% as an off-field Stellar support.",
-      spec: "Snezhnaya regional specialties", drop: "Fatui insignia", boss: "Snezhnaya field boss", weekly: "7.x weekly boss", note: SZ + " Arrives 16 December 2026.",
+      spec: "Snezhnaya regional specialties", drop: "Fatui insignia", boss: "Snezhnaya field boss", weekly: "7.3 weekly boss", note: SZ + " Live since 16 December 2026.",
       teams: [
         { name: "Snezhnaya core", members: ["Anastasya", "Odette", "Danica", "Mitya"], note: "The 7.3 cast: Cryo carry, Cryo sub-DPS, Electro support." },
         { name: "Stellar support", members: ["Any Stellar DPS", "Anastasya", "Danica", "Flex"], note: "Her off-field stance buffs Stellar damage." }
       ],
-      tips: ["Two stances means two builds: on-field wants crit, support wants Energy Recharge.", "For the support stance, Breezeborne Refrain at R5 beats her signature.", "7.3 content arrives 16 December 2026 — confirm the kit before farming."]
+      tips: ["Two stances means two builds: on-field wants crit, support wants Energy Recharge.", "For the support stance, Breezeborne Refrain at R5 beats her signature.", "Live since 16 December 2026 — numbers can still move with later patches."]
     },
     {
-      id: "danica", name: "Danica", rarity: 5, element: "Electro", weapon: "Claymore", region: "Snezhnaya", ver: "7.3", role: "Support", status: "upcoming",
-      blurb: "The Head Maid of the 7.3 lineup. An Electro claymore support with resistance shred, a shield and a flat ATK buff.",
+      id: "danica", name: "Danica", rarity: 5, element: "Electro", weapon: "Claymore", region: "Snezhnaya", ver: "7.3", role: "Support", status: "new",
+      blurb: "The Head Maid of Zapolyarny Palace, playable since 7.3. An Electro claymore support with resistance shred, a shield and a flat ATK buff.",
       w: "Torrents of Spring", wn: "Announced signature claymore for her buff line.",
       alts: ["Favonius Greatsword — Energy for the team", "Sacrificial Greatsword — extra skill cast"],
       sets: [
@@ -369,7 +369,7 @@
       sub: "Energy Recharge > ATK% > CRIT only for Favonius",
       tal: "Elemental Burst > Elemental Skill",
       er: "160–250%. The lower end is typical once her constellations land.",
-      spec: "Snezhnaya regional specialties", drop: "Fatui insignia", boss: "Snezhnaya field boss", weekly: "7.x weekly boss", note: SZ + " Arrives 16 December 2026.",
+      spec: "Snezhnaya regional specialties", drop: "Fatui insignia", boss: "Snezhnaya field boss", weekly: "7.3 weekly boss", note: SZ + " Live since 16 December 2026.",
       teams: [
         { name: "Snezhnaya core", members: ["Anastasya", "Odette", "Danica", "Mitya"], note: "Shield, shred and ATK for the Cryo carries." },
         { name: "Stellar support", members: ["Sandrone", "Odette", "Danica", "Flex"], note: "Electro for Stellar-Conduct with a shield." }
@@ -405,8 +405,8 @@
     vodyanitsa: { spec: "Frostfairy Flower", drop: "Chimeric Core", boss: "Immortal Construct (Unscorched Blossom Branch)", books: "Guide to Fortitude — Relics of the Fallen Grace, Snezhnaya", weekly: "Madman's Restraint — Heretic of the False Moon" },
     mitya: { spec: "Kristallfold", drop: "Chimeric Core", boss: "Wavebinder (Shattered Stability Anchor)", books: "Guide to Charity — Relics of the Fallen Grace, Snezhnaya", weekly: "Mask of the Virtuous Doctor — Heretic of the False Moon" },
     valeriy: { spec: "Fairy Wormwood", drop: "Ethereal Glimmershard", boss: "Chimeric Winged Lion (Severed Tail of the Sky-Roamer)", books: "Guide to Glory — Relics of the Fallen Grace, Snezhnaya", weekly: "Counterfeit Resin — Exalted Master of the Heretical Path" },
-    anastasya: { spec: "Fairy Wormwood", drop: "Chimeric Core", boss: "Wavebinder (Shattered Stability Anchor)", books: "Guide to Charity — Relics of the Fallen Grace, Snezhnaya", weekly: "7.3 weekly boss talent material (name not revealed)" },
-    danica: { spec: "Flockingweed", drop: "Ethereal Glimmershard", boss: "Chimeric Shellspinner (7.3 boss drop, name not revealed)", books: "Guide to Glory — Relics of the Fallen Grace, Snezhnaya", weekly: "Twisted Withered Branch — Exalted Master of the Heretical Path" }
+    anastasya: { spec: "Fairy Wormwood", drop: "Chimeric Core", boss: "Wavebinder (Shattered Stability Anchor)", books: "Guide to Charity — Relics of the Fallen Grace, Snezhnaya", weekly: "7.3 trounce domain talent material — check in-game" },
+    danica: { spec: "Flockingweed", drop: "Ethereal Glimmershard", boss: "Chimeric Shellspinner (7.3 boss drop — check in-game)", books: "Guide to Glory — Relics of the Fallen Grace, Snezhnaya", weekly: "Twisted Withered Branch — Exalted Master of the Heretical Path" }
   };
 
   if (window.GAME_GENSHIN) {

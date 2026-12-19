@@ -16,7 +16,7 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="Hoyo Hub" />
-<link rel="stylesheet" href="assets/css/style.css?v=12" />
+<link rel="stylesheet" href="assets/css/style.css?v=13" />
 </head>
 <body>
 <div class="bg-grid" aria-hidden="true"></div>
@@ -33,8 +33,6 @@
   <button class="langtoggle notranslate" id="langToggle" translate="no" aria-label="Translate the website to Arabic" title="العربية" aria-pressed="false">AR</button>
   <button class="navtoggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
 </header>
-<div id="google_translate_element" hidden></div>
-
 <main id="app" tabindex="-1">
   <div class="boot" aria-hidden="true">
     <div class="wrap">
@@ -85,14 +83,7 @@
 <script src="data/zzz-discs.js"></script>
 <script src="data/zzz-pulls.js"></script>
 <script src="data/banners.js"></script>
-<script src="js/app.js?v=16"></script>
-<script>
-function googleTranslateElementInit(){
-  if(window.google && google.translate){
-    new google.translate.TranslateElement({pageLanguage:'en',includedLanguages:'ar',layout:google.translate.TranslateElement.InlineLayout.SIMPLE,autoDisplay:false},'google_translate_element');
-  }
-}
-</script>
-<script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+<script src="data/ar.js"></script>
+<script src="js/app.js?v=17"></script>
 </body>
 </html>

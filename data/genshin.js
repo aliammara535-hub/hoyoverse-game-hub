@@ -1,4 +1,4 @@
-/* Genshin Impact data — checked against Version 7.2 "Hour of Ruin" */
+/* Genshin Impact data — checked against Version 7.3 "The World She Loves" */
 window.GAME_GENSHIN = {
   id: "genshin",
   name: "Genshin Impact",
@@ -8,8 +8,8 @@ window.GAME_GENSHIN = {
   genre: "Open-world action RPG",
   tagline: "Seven elements, one open world, and a reaction system that decides every build.",
   releaseYear: "2020",
-  version: "Version 7.2 — Hour of Ruin",
-  versionNote: "7.2 added Mitya (5★ Electro catalyst DPS) and Valeriy (4★ Electro sword support). 7.3 'The World She Loves' arrives on 16 December 2026 with Anastasya (5★ Cryo bow, the Tsaritsa) and Danica (5★ Electro claymore). The stat targets here still hold across those patches.",
+  version: "Version 7.3 — The World She Loves",
+  versionNote: "7.3 'The World She Loves' went live on 16 December 2026. It adds Anastasya (5★ Cryo bow, the Tsaritsa) and Danica (5★ Electro claymore), the Epochal Advent artifact set, the finale of the Snezhnaya Archon Quest and a new weekly boss. Phase I runs to 5 January 2027; phase II reruns Nicole and Varka. The stat targets here still hold from 7.2.",
   lead: "Explore Teyvat, collect Visions, and build around elemental reactions — the game where your artifact substats matter as much as your character choice.",
   description: [
     "Genshin Impact is HoYoverse's open-world action RPG. You travel Teyvat as the Traveler with a party of four, swapping characters on the fly so their elements interact. Combat is real-time: normal attacks, a skill on a short cooldown, and a burst that costs Energy.",

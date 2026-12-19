@@ -62,6 +62,6 @@ window.GENSHIN_PRIMOGEMS = {
     { v: "7.0", pulls: 102.27, note: "Snezhnaya opens" },
     { v: "7.1", pulls: 89.05, note: "Sixth anniversary: 1,600 primogems plus 10 Intertwined Fates" },
     { v: "7.2", pulls: 89.78, note: "“Hour of Ruin” season finale" },
-    { v: "7.3", pulls: 70.40, estimated: true, note: "Unreleased (16 December 2026). Published estimates: 7,670–9,000 primogems plus 17 fates" }
+    { v: "7.3", pulls: 70.40, estimated: true, note: "“The World She Loves” — live since 16 December 2026. Still an estimate until the version ends: 7,670–9,000 primogems plus 17 fates" }
   ]
 };
