@@ -255,5 +255,7 @@ window.AR_PATTERNS = [
   [/^Best characters \((\d+)\)$/, "أفضل الشخصيات ($1)"],
   [/^Search a .+, a stat or a character…$/, "ابحث عن إحصائية أو شخصية…"],
   [/^(\d+) of (\d+) ready$/, "$1 من $2 جاهز"],
+  [/^Sands: (.+)$/, "الساعة: $1"],
+  [/^Circlet: (.+)$/, "التاج: $1"],
   [/^You are covered\.$/, "أنت جاهز."]
 ];
